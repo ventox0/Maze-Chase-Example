@@ -3,6 +3,7 @@ import { AVATAR_SIZE, avatarLayout } from "../rendering/AvatarLayout.js";
 import { SPRITE_SOURCES } from "../data/assets.js";
 import { normalizeAppearance } from "../data/lan-options.js";
 import { boyColor } from "../data/boy-colors.js";
+import { drawAvatar } from "../rendering/AvatarComposer.js";
 
 // Başlık yerleşimi ve atlas kırpması tek oyunculu dükkânla aynıdır.
 export class LanAppearance {
@@ -25,13 +26,14 @@ export class LanAppearance {
   }
   // Sarı gövde piksellerini seçilen rengin tonuna taşır; siyah çizgi,
   // beyaz parlama ve kırmızı dil korunur. Sonuç görsel + renk başına önbellekte.
-  tint(image, colorId) {
+  tint(image, colorId, outfit = null) {
     const hue = boyColor(colorId).hue;
     if (hue === null || !image || image.complete === false || !image.width)
       return image;
     let byColor = this.tints.get(image);
     if (!byColor) this.tints.set(image, (byColor = new Map()));
-    if (byColor.has(colorId)) return byColor.get(colorId);
+    const cacheKey = outfit ? `outfit:${outfit}:${colorId}` : colorId;
+    if (byColor.has(cacheKey)) return byColor.get(cacheKey);
     const canvas = document.createElement("canvas");
     canvas.width = image.width;
     canvas.height = image.height;
@@ -43,18 +45,19 @@ export class LanAppearance {
     } catch {
       return image;
     }
-    recolorYellow(pixels.data, hue);
+    if (outfit) recolorOutfitSkin(pixels.data, canvas.width, canvas.height, hue, outfit);
+    else recolorYellow(pixels.data, hue);
     c.putImageData(pixels, 0, 0);
-    byColor.set(colorId, canvas);
+    byColor.set(cacheKey, canvas);
     return canvas;
   }
   sprite(value, colorId = "yellow") {
     const { outfit, head } = normalizeAppearance(value);
     if (!outfit && !head) return this.tint(this.assets.players.normal, colorId);
-    const key = `${outfit}|${head}|${outfit ? "" : colorId}`;
+    const key = `${outfit}|${head}|${colorId}`;
     if (this.cache.has(key)) return this.cache.get(key);
     const body = outfit
-      ? this.assets.cosmetics[outfit]
+      ? this.tint(this.assets.cosmetics[outfit], colorId, outfit)
       : this.tint(this.assets.players.normal, colorId);
     const hat = this.assets.cosmetics[head];
     if (
@@ -74,11 +77,8 @@ export class LanAppearance {
       hat?.width,
       hat?.height,
     );
-    const c = image.getContext("2d"),
-      b = layout.body,
-      h = layout.hat;
-    c.drawImage(body, b.x, b.y, b.width, b.height);
-    if (h) c.drawImage(hat, h.x, h.y, h.width, h.height);
+    const c = image.getContext("2d");
+    drawAvatar(c, body, hat, layout, head);
     if (this.cache.size >= 64)
       this.cache.delete(this.cache.keys().next().value);
     this.cache.set(key, image);
@@ -101,10 +101,65 @@ export class LanAppearance {
   }
 }
 
+// Giysi atlasında sarı kumaş ve altın detaylar da bulunur. Koyu çizgilerle
+// ayrılan parlak sarı bölgelerden en büyük olanı yüzdür; yalnızca onu boya.
+// Yüzü giysiyle kapalı veya özel çizim olan modellerin tasarımı korunur.
+const COVERED_OUTFITS = new Set(["pumpkin", "cyber_armor", "hazmat_suit", "luchador", "skeleton_suit"]);
+// Bazı tam giysilerde sarı başlıklar ve kumaşlar yüzle aynı renktedir.
+// Bu modellerde yalnızca görünen yüz bölgesi renklendirilir.
+const OUTFIT_FACE_WINDOWS = {
+  samurai_armor: [0.25, 0.34, 0.86, 0.74],
+  construction_suit: [0.40, 0.40, 0.88, 0.68],
+  clown_suit: [0.12, 0.04, 0.88, 0.60],
+};
+export function recolorOutfitSkin(data, width, height, targetHue, outfit) {
+  if (COVERED_OUTFITS.has(outfit) || !width || !height) return;
+  const region = OUTFIT_FACE_WINDOWS[outfit];
+  const count = width * height;
+  const candidates = new Uint8Array(count), visited = new Uint8Array(count);
+  for (let i = 0; i < count; i++) {
+    const k = i * 4, r = data[k], g = data[k + 1], b = data[k + 2];
+    const x = (i % width + .5) / width, y = (Math.floor(i / width) + .5) / height;
+    if (region && (x < region[0] || y < region[1] || x > region[2] || y > region[3])) continue;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    if (data[k + 3] < 80 || max !== r || d < 20 || max < 100) continue;
+    const h = (60 * ((g - b) / d) + 360) % 360;
+    if (h >= 25 && h <= 70 && d / Math.max(1, max) >= .35) candidates[i] = 1;
+  }
+  const components = []; let bestScore = 0;
+  const stack = [];
+  for (let start = 0; start < count; start++) {
+    if (!candidates[start] || visited[start]) continue;
+    visited[start] = 1; stack.push(start);
+    const component = []; let score = 0;
+    while (stack.length) {
+      const n = stack.pop(), x = n % width, y = Math.floor(n / width), k = n * 4;
+      component.push(n);
+      // Doygun açık sarı cilt, sarımsı koyu altın süslemelerden daha ağır basar.
+      if (data[k] > 180 && data[k + 1] > 145 && data[k + 2] < 110) score++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if ((!dx && !dy) || nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+        const next = ny * width + nx;
+        if (candidates[next] && !visited[next]) { visited[next] = 1; stack.push(next); }
+      }
+    }
+    if (score) { components.push({ pixels: component, score }); bestScore = Math.max(bestScore, score); }
+  }
+  if (!bestScore) return;
+  const mask = new Uint8Array(count);
+  // Giysi veya gözlük çizgisi cildi ikiye bölebilir; yalnızca büyük kalan
+  // bölgeleri ekle. Küçük toka ve işlemeler kendi renginde kalır.
+  for (const component of components)
+    if (component.score >= bestScore * .12)
+      for (const n of component.pixels) mask[n] = 1;
+  recolorYellow(data, targetHue, mask);
+}
+
 // Ton 25–70° arası, yeterince doygun pikseller sarı/turuncu gövdedir.
-export function recolorYellow(data, targetHue) {
+export function recolorYellow(data, targetHue, mask = null) {
   for (let i = 0; i < data.length; i += 4) {
-    if (data[i + 3] === 0) continue;
+    if (data[i + 3] === 0 || (mask && !mask[i / 4])) continue;
     const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
     const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
     const l = (max + min) / 2;

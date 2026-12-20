@@ -2,16 +2,19 @@
 
 ## Hazırlanan güncelleme
 
-- Hayalet modlarındaki kaçan karakterin adı **Yellow Boy**, pembe hayaletin adı **Haze** oldu. Eski kayıtlar yeni adlara otomatik taşınır.
-- Multiplayer lobisinde renk seçimi: Yellow, Blue, Green veya Red Boy. Bir odada her renk tek oyuncuda olur; karakter seçilen renge boyanır, hayalet avı metinleri kaçan oyuncunun rengini kullanır. Yapay zekâ kaçan her zaman Yellow Boy.
-- **Hayalet ol** modu: Yellow Boy yapay zekâsına karşı Blaze, Haze ve Glitch arasından birini kontrol etme; sağ panel / 1–2–3 ile seçim, WASD/ok tuşlarıyla hareket ve geçişler arasında ortak 3 saniye bekleme.
-- Kontrolü bırakılan hayalet kendi AI davranışına döner. Yenilen hayaletin 3 saniyelik yeniden doğması ve güç yemi/korku kuralları korunur.
-- Yapay zekâ Yellow Boy yem toplar, hayaletlerden kaçar ve güçlüyken avlanabilir. Üç yakalama galibiyet, tüm yemlerin toplanması yenilgi getirir. Maç skoru ve AI skoru ayrı tutulur; kampanya kayıtları/cüzdan/görev ilerlemesi korunur.
-- Hayalet modu için mobil hızlı seçim, Türkçe/İngilizce durumlar, kontrollü hayaleti işaretleyen halka ve duraklatmada donan bekleme sayacı.
+### Karakterler ve görünüm
 
-- Başlık koleksiyonuna 15 yeni ürün: Kırmızı Fes, Tavşan Kulakları, Pilot Başlığı, Sparta Miğferi, Kasket, Gaz Maskesi, Siber Vizör, Balıkçı Şapkası, Çiçek Tacı, Uşanka, Korsan Bandanası, Polis Şapkası, İtfaiyeci Kaskı, Kışlık Bere ve Şnorkel Maskesi.
-- Başlık sayısı 35, toplam ürün sayısı 79. Yeni başlıklar puanla satın alınır ve Özelleştirmede uyumlu giysilerle kullanılabilir; tam giysi kuralları sürer.
-- Yeni atlasın kafa bağlantıları başlık bazında ayarlanır; aynı yerleşim dükkân, gardırop, oyuncu portresi ve multiplayer için kullanılır.
+- Hayalet modunda kaçan karakterin adı **Yellow Boy**, pembe hayaletin adı **Haze** oldu. Eski Pinky kayıtları Haze kimliğine taşınır.
+- Multiplayer lobisinde Yellow, Blue, Green ve Red Boy renkleri seçilebilir; aynı renk bir odada yalnızca bir oyuncuya atanır. Oyun ve lobi önizlemesinde giysili karakterin görünen gövdesi de seçilen renge uyarlanır. Yüzü kapalı özel giysiler (Kabak, Siber Zırh, Koruyucu Tulum, Güreşçi ve İskelet) özgün görünümlerini korur.
+- Başlık koleksiyonuna 15 ürün eklendi: Kırmızı Fes, Tavşan Kulakları, Pilot Başlığı, Sparta Miğferi, Kasket, Gaz Maskesi, Siber Vizör, Balıkçı Şapkası, Çiçek Tacı, Uşanka, Korsan Bandanası, Polis Şapkası, İtfaiyeci Kaskı, Kışlık Bere ve Şnorkel Maskesi. Toplam 35 başlık ve 79 dükkân ürünü bulunuyor.
+
+### Hayalet modu
+
+- Tek oyunculuda yapay zekâ Yellow Boy’a karşı, multiplayer’da ise bir oyuncuya veya yapay zekâya karşı hayalet avı oynanabilir. Maç öncesi sekiz hayaletten seçim yapılır; sahada en fazla üç hayalet bulunur.
+- WASD veya ok tuşlarıyla hareket, 1/2/3 ile maçtaki hayaletler arasında geçiş ve Q ile seçili hayaletin yeteneği kullanılır. Geçişin bekleme süresi 3 saniyedir; LAN’da 0 ile kontrol yapay zekâya bırakılabilir.
+- Sekiz hayaletin kendine özgü yeteneği ve bekleme süresi vardır; güç yemi hayaletlerin yeteneklerini geçici olarak durdurur. Yetenekler için özel görsel efektler, mobil kontroller ve azaltılmış hareket desteği bulunur.
+- Yellow Boy’un üç canını bitiren hayaletler kazanır; bütün yemler toplanırsa Yellow Boy kazanır. Tamamlanan maçta kalan küçük yemler 10, güç yemleri 50 puan olarak hayalet oyuncularına yazılır. Tek oyunculuda kalan yem ödülü bakiyeye eklenir; multiplayer’da oyuncunun final skorunun %50’si bakiyeye aktarılır. Her ödül yalnızca bir kez işlenir.
+- Multiplayer lobisinde seçilen hayalet diğer oyunculara kapatılır; seçim yapılmazsa boş karakter otomatik atanır. Kontrol edilmeyen hayaletler ve bağlantısı kesilen Yellow Boy yapay zekâyla devam eder.
 
 ## alpha.0.1.1 · Gardırop güncellemesi — 12 Ekim 2026
 
@@ -50,27 +53,3 @@ Bu bölüm ürünün mevcut kapsamını özetler; aşağıdakiler alpha.0.1.1 il
 - **Multiplayer ödülleri:** iş birliğinde bölüm sonu takım toplamının %50’si her oyuncuya; yarışta kişisel toplamın %50’si. Aynı ödül ikinci kez ödenmez.
 - **Oyun hissi:** hareket ve aksiyon animasyonları, ses/efekt ayarları, yerel hareket tahmini, bağlantı kalitesi göstergesi, yakın kamera ve elenen oyuncular için izleme.
 - **Profil:** kullanıcı adı/şifre hesapları, toplam puan ve harcanabilir bakiye, kalıcı alışverişler; Türkçe/İngilizce arayüz ve **Natifex Interactive** markası.
-
-### Hazırlanan güncelleme · LAN hayalet avı
-
-- Oyuncu Yellow Boy’a karşı ve yapay zekâ Yellow Boy’a karşı iki hayalet avı modu.
-- Üç hayalet için sunucuda doğrulanan kontrol sahipliği, 3 saniye geçiş beklemesi, 1/2/3 seçimi ve 0 ile AI’a bırakma.
-- Kontrol edilmeyen hayaletler ve bağlantısı kesilen Yellow Boy için AI devamlılığı.
-- Hayalet oyuncusu için hareket tahmini, kameranın seçili hayaleti izlemesi, TR/EN kontrol paneli ve takım sonuçları.
-- İki mod için gerçek HTTP oda/katılım/başlangıç/girdi testleri; eski iş birliği ve puan yarışı korunur.
-
-### Hayalet modu · Kalan yem ödülü
-
-- Tamamlanan hayalet maçlarında Yellow Boy’un toplayamadığı küçük yemler 10, güç yemleri 50 puan olarak hayalet tarafına eklenir. Yellow Boy’un hayalet yiyerek kazandığı puanlar hesaba katılmaz.
-- Tek oyunculuda kalan yem ödülü skor ve bakiyeye bir kez işlenir. LAN’da her hayalet oyuncusu kalan yem toplamını alır; final skorunun %50’si mevcut makbuz sistemiyle bakiyeye aktarılır.
-- Sonuç ekranları kalan yem ödülünü gösterir; tekrar sonuçlandırma ve yeniden bağlanma ek ödeme oluşturmaz.
-
-### Hayalet yetenekleri
-
-- Tek oyunculu ve LAN hayalet modlarında Q ile Blaze’in deparı, Haze’in yavaşlatma alanı ve Glitch’in duvar geçişi kullanılabilir. Her hayaletin bekleme süresi kendisinde saklanır; LAN’da sunucu tarafından doğrulanır.
-
-- Blaze’in deparına hız çizgileri, Haze’in alanına nabız halkaları, Glitch’in duvar geçişine dijital iz ve karakter animasyonları eklendi. LAN oyuncuları aynı efektleri görür; azaltılmış hareket tercihi desteklenir.
-
-- Tek oyunculu hayalet modunda maç öncesinde Blaze, Haze veya Glitch seçilebilir; seçim yeniden maçta korunur.
-
-- Hayalet modunda sekiz karakter başlangıçta seçilebilir; üç kişilik kadro korunur. Cinder, Rush, Moss, Dozer ve Shade için ayrı yetenekler ve LAN seçimi eklendi.

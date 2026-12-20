@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { LanWorld } from '../server/LanWorld.js';
 import { BOY_COLORS, boyColor, freeBoyColor } from '../src/data/boy-colors.js';
-import { recolorYellow } from '../src/lan/LanAppearance.js';
+import { recolorYellow, recolorOutfitSkin } from '../src/lan/LanAppearance.js';
 
 // Varsayılan renkler sıraya göre dağıtılır ve odada tekildir.
 const w = new LanWorld('coop');
@@ -49,6 +49,38 @@ assert(px[6] > px[4], 'orange shade becomes darker blue');
 assert.deepEqual([...px.slice(8)], before.slice(8), 'outline, highlight and tongue untouched');
 assert.equal(BOY_COLORS.length, 4);
 console.log('PASS sprite recolor keeps non-body pixels');
+
+// Split face/body regions recolor, a small disconnected gold garment button does not.
+const width = 16, height = 10, image = new Uint8ClampedArray(width * height * 4);
+const paint = (x, y, rgb) => { const i = (y * width + x) * 4; image.set([...rgb, 255], i); };
+for (let y=1; y<=5; y++) for (let x=1; x<=6; x++) paint(x,y,[255,225,0]);
+for (let y=6; y<=8; y++) for (let x=9; x<=12; x++) paint(x,y,[255,225,0]);
+paint(15,0,[255,225,0]);
+const original = image.slice();
+recolorOutfitSkin(image,width,height,boyColor('blue').hue,'royal_cloak');
+const pixel = (buffer,x,y) => [...buffer.slice((y*width+x)*4,(y*width+x)*4+4)];
+assert(pixel(image,2,2)[2]>pixel(image,2,2)[0], 'face is blue');
+assert(pixel(image,10,7)[2]>pixel(image,10,7)[0], 'separate body area is blue');
+assert.deepEqual(pixel(image,15,0),pixel(original,15,0), 'gold detail remains unchanged');
+for (const special of ['pumpkin','cyber_armor','hazmat_suit','luchador','skeleton_suit']) {
+ const unchanged=original.slice(); recolorOutfitSkin(unchanged,width,height,210,special);
+ assert.deepEqual(unchanged,original, `${special} keeps its original design`);
+}
+console.log('PASS outfit recolor preserves garment detail and covered special outfits');
+
+// Construction helmets and clown fabric have yellow sections separate from skin.
+for (const [outfit, garmentY, faceY] of [['construction_suit',1,5], ['samurai_armor',1,5], ['clown_suit',9,3]]) {
+  const pixels = new Uint8ClampedArray(20*12*4);
+  for (let y=faceY; y<faceY+2; y++) for (let x=7; x<13; x++) pixels.set([255,225,0,255],(y*20+x)*4);
+  for (let x=7; x<13; x++) pixels.set([255,225,0,255],(garmentY*20+x)*4);
+  const beforePixels=pixels.slice();
+  recolorOutfitSkin(pixels,20,12,210,outfit);
+  assert(pixels[(faceY*20+8)*4+2] > pixels[(faceY*20+8)*4], `${outfit}: face turns blue`);
+  assert.deepEqual([...pixels.slice((garmentY*20+8)*4,(garmentY*20+8)*4+4)], [...beforePixels.slice((garmentY*20+8)*4,(garmentY*20+8)*4+4)], `${outfit}: clothing stays yellow`);
+}
+console.log('PASS face windows preserve yellow helmets and clown fabric');
+
+
 
 // Gerçek HTTP yolu: renk seçimi lobide çalışır, dolu renk 409 döner, hazır bayrağı sıfırlanır.
 const { createDevServer } = await import('../scripts/dev-server.mjs');
