@@ -21,7 +21,7 @@ const freshWallet = () => {
 function world(mode = "coop") {
   const w = new LanWorld(mode);
   for (let i = 0; i < 4; i++) {
-    const p = w.addPlayer("p" + i, "Pac " + i, i);
+    const p = w.addPlayer("p" + i, "Player " + i, i);
     p.connected = true;
   }
   w.start();

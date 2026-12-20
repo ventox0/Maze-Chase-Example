@@ -1,5 +1,6 @@
 import { LAN_MAP_OPTIONS, LAN_MODES } from "../data/lan-options.js";
 import { SHOP_ITEMS } from "../data/shop.js";
+import { BOY_COLORS } from "../data/boy-colors.js";
 const $ = (id) => document.getElementById(id);
 const node = (tag, text) => {
   const n = document.createElement(tag);
@@ -26,6 +27,17 @@ export class LanPanels {
         appearance: ui.rewards.wallet.profile.equipped,
       });
     });
+    $("color-choice").replaceChildren(
+      ...BOY_COLORS.map((c) => {
+        const button = node("button");
+        button.type = "button";
+        button.dataset.color = c.id;
+        button.style.setProperty("--boy-color", c.hex);
+        button.append(node("i"), node("span", c.name));
+        button.addEventListener("click", () => void ui.send("color", { colorId: c.id }));
+        return button;
+      }),
+    );
     $("retry-connection").addEventListener("click", () => ui.client.connect());
   }
   translate() {
@@ -63,7 +75,15 @@ export class LanPanels {
       map: map[ui.language],
       votes: choice.mapVotes[choice.map],
     });
-    $("my-appearance").src = ui.renderer.appearance.source(me.appearance);
+    $("color-title").textContent = ui.t("colorTitle");
+    for (const button of $("color-choice").children) {
+      const id = button.dataset.color,
+        owner = s.players.find((p) => !p.bot && p.colorId === id);
+      button.setAttribute("aria-pressed", String(me.colorId === id));
+      button.disabled = !connected || me.ready || (!!owner && owner.id !== me.id);
+      button.title = owner && owner.id !== me.id ? owner.name : "";
+    }
+    $("my-appearance").src = ui.renderer.appearance.source(me.appearance, me.colorId);
     $("appearance-name").textContent =
       [me.appearance?.outfit, me.appearance?.head]
         .filter(Boolean)
@@ -87,8 +107,8 @@ export class LanPanels {
     if (key === this.resultsKey) return;
     this.resultsKey = key;
     $("results-title").textContent = ui.t("resultsTitle");
-    $("results-summary").textContent = ui.t("resultsSummary", {
-      points: s.teamScore.toLocaleString(
+    $("results-summary").textContent = ui.t(s.hunt ? "huntRewardSummary" : "resultsSummary", {
+      points: (s.hunt ? s.hunt.remainingPoints : s.teamScore).toLocaleString(
         ui.language === "tr" ? "tr-TR" : "en-US",
       ),
     });
@@ -135,6 +155,8 @@ export class LanPanels {
       "network-details",
     ])
       $(id).hidden = true;
+    $("hunt-controls") && ($("hunt-controls").hidden = true);
+    $("lobby-ghost-choice") && ($("lobby-ghost-choice").hidden = true);
     $("arena-message").classList.remove("lobby-preview");
   }
   renderNetwork(metrics = this.metrics) {

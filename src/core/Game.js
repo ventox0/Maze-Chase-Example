@@ -6,6 +6,8 @@ import { GameComponent } from "./GameComponent.js";
 import { GHOST_RESPAWN_DELAY, MAX_LEVEL, STEP, TILE } from "../data/config.js";
 import { GHOSTS } from "../data/ghosts.js";
 import { AbilitySystem } from "../gameplay/AbilitySystem.js";
+import { GhostMode } from "../gameplay/GhostMode.js";
+import { GhostModePanel } from "../ui/GhostModePanel.js";
 import { GhostManager } from "../gameplay/GhostManager.js";
 import { MazeMap } from "../gameplay/MazeMap.js";
 import { MovementSystem } from "../gameplay/MovementSystem.js";
@@ -55,11 +57,13 @@ export class Game extends GameComponent {
     this.movement = new MovementSystem(this);
     this.player = new PlayerController(this);
     this.ghosts = new GhostManager(this);
+    this.ghostMode = new GhostMode(this);
     this.abilities = new AbilitySystem(this);
     this.audio = new AudioManager(this);
     this.i18n = new Localization(this);
     this.ui = new GameUI(this);
     this.assets = new AssetLoader(this);
+    this.ghostModePanel = new GhostModePanel(this);
     this.effects = new ParticleSystem(this);
     this.cutscenes = new CutsceneManager(this);
     this.renderer = new CanvasRenderer(this);
@@ -110,9 +114,10 @@ export class Game extends GameComponent {
     this.arcade.reset();
     this.player.entity = { ...this.movement.actor(10, 17), next: "left" };
     this.renderer.playerAnimation.reset();
-    this.ghosts.entities = this.ghosts
-      .levelGhosts(this.level)
-      .map((g, index) => {
+    const roster = this.ghostMode.active
+      ? this.ghostMode.roster()
+      : this.ghosts.levelGhosts(this.level);
+    this.ghosts.entities = roster.map((g, index) => {
         const releaseAt = this.gameTime + 0.6 + index * 1.1;
         return {
           ...g,
@@ -126,6 +131,7 @@ export class Game extends GameComponent {
           wallHop: null,
         };
       });
+    this.ghostMode.resetActors();
     this.powerUntil = 0;
     this.invulnerableUntil = this.gameTime + 2;
     this.abilities.jump = null;
@@ -159,6 +165,7 @@ export class Game extends GameComponent {
 
   startGame(startLevel = 1) {
     if (!this.saves.validLevel(startLevel)) return;
+    this.ghostMode.leave();
     this.challenges.leave();
     this.menuMode = "campaign";
     this.startRun(startLevel);
@@ -166,11 +173,11 @@ export class Game extends GameComponent {
 
   startRun(startLevel, lives = 3) {
     this.runId = this.wallet.newRunId();
-    this.missions.beginRun();
+    if (!this.ghostMode.active) this.missions.beginRun();
     this.score = 0;
     this.lives = lives;
     this.level = startLevel;
-    if (!this.challenges.active) this.levels.selected = startLevel;
+    if (!this.challenges.active && !this.ghostMode.active) this.levels.selected = startLevel;
     this.gameTime = 0;
     this.newRecord = false;
     this.cutscenes.sequence = 0;
@@ -182,7 +189,7 @@ export class Game extends GameComponent {
   }
 
   nextLevel() {
-    if (this.challenges.active || this.level >= MAX_LEVEL) return;
+    if (this.ghostMode.active || this.challenges.active || this.level >= MAX_LEVEL) return;
     this.level++;
     this.loadLevel();
     this.changeState("playing");
@@ -206,6 +213,7 @@ export class Game extends GameComponent {
       next === "victory" &&
       previous !== next &&
       !this.challenges.active &&
+      !this.ghostMode.active &&
       this.maze.phase === "complete"
     )
       this.missions.record("levels");
@@ -223,6 +231,7 @@ export class Game extends GameComponent {
     if (
       checkpoint &&
       !this.challenges.active &&
+      !this.ghostMode.active &&
       next === "victory" &&
       previous !== next
     )
@@ -241,6 +250,11 @@ export class Game extends GameComponent {
     )
       return;
     this.audio.resumeAudio();
+    if ((this.ghostMode.active && ["victory", "gameover"].includes(this.state)) ||
+      (this.state === "ready" && this.menuMode === "ghost")) {
+      this.ghostMode.start();
+      return;
+    }
     if (
       (this.challenges.active &&
         ["victory", "gameover"].includes(this.state)) ||
@@ -260,6 +274,7 @@ export class Game extends GameComponent {
   }
 
   saveAndMenu() {
+    if (this.ghostMode.active) { this.ghostMode.menu(); return; }
     if (this.challenges.active) {
       this.challenges.menu();
       return;
@@ -313,6 +328,7 @@ export class Game extends GameComponent {
       this.abilities.jump
     )
       return; // Havada temas yok; inişten itibaren normal çarpışma kuralları geçerli.
+    if (this.ghostMode.active) { this.ghostMode.checkCollisions(); return; }
     const p = this.movement.position(this.player.entity);
     for (const ghost of this.ghosts.entities) {
       if (this.gameTime < ghost.releaseAt || ghost.wallHop) continue;

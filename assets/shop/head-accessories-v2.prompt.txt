@@ -1,0 +1,25 @@
+Use case: stylized-concept.
+Asset type: one production PNG sprite atlas of 15 interchangeable headwear overlays for a 2D arcade game.
+Input images: Images 1 and 2 are concept references showing the requested designs on a yellow round mascot. Image 3 is an existing transparent head-accessory atlas and is the exact style and layering reference.
+Primary request: create ONLY the new accessories, removing ALL yellow mascot faces, eyes, mouths and bodies, backgrounds and labels. Actual transparent alpha background including inside each accessory's head opening. Thick dark-navy outlines, clean colorful cartoon highlights, fine yellow outer keyline matching reference 3. No solid glow cloud.
+Composition: landscape 1536x1024 atlas, exactly FIVE columns and THREE rows, fifteen equal separated cells, one accessory centered in each cell with ample transparent padding. No labels, gridlines, numbers or checkerboard. All items face right as worn by the reference mascot. Avoid clipping tips, ears, tassels, plume or snorkel.
+Alignment rule: in each cell the imaginary circular head is centered at 50% cell width, 68% cell height, with radius 31% cell width. Its circle is NEVER drawn. Normal hats sit snugly on its upper arc. Wrap-around accessories follow this SAME circle. Keep face opening transparent. Any visor lenses may have faint transparent highlights but should allow the game's existing eyes to show through.
+ROW 1 left to right:
+1 Red fez: tall red felt Turkish fez with black tassel down left side and curved lower edge, empty below.
+2 Bunny ears: two long white rabbit ears with pink centers, one ear bent, attached to thin curved dark headband; nothing yellow.
+3 Aviator cap: brown leather flight cap, cyan goggles resting on top, two leather ear flaps hugging sides with a transparent face hole.
+4 Spartan helm: bronze full-head helmet with red crest; black negative facial window fully transparent and mouth opening at bottom right; cheek guards bronze, no human/mascot features.
+5 Flat cap: brown checked flat cap with short brim to right and curved head opening.
+ROW 2:
+6 Gas mask: charcoal circular glasses with translucent cyan lenses, two green-filter side canisters and central respirator on lower face, slim straps; all space between parts transparent. Intended to overlay the existing round face.
+7 Cyber visor: slim cyan-trim horizontal sci-fi goggles with dark-magenta lens and narrow glowing pink line, translucent enough to see existing face; short side straps, no body.
+8 Bucket hat: teal multicolor floral bucket hat with orange stripe and wide downward brim, hollow below.
+9 Flower crown: curved wreath of small blue, pink, yellow flowers and green leaves sitting on top arc, no face.
+10 Ushanka: gray/white furry ear-flap hat with red five-point star on forehead and long fur side flaps, hollow face.
+ROW 3:
+11 Pirate bandana: red knotted bandana across top arc, knot and two tails extending left; no face.
+12 Police cap: navy police cap with golden badge and short shiny black brim, empty below.
+13 Fire helmet: red firefighter helmet with golden badge and clear protective face shield following round-head upper-front arc; shield only transparent with small pale highlights.
+14 Winter beanie: knitted turquoise winter hat, folded ribbed brim, pink/yellow zigzag pattern and fluffy teal pompom.
+15 Snorkel mask: cyan diving goggles with transparent lens, breathing tube along RIGHT side with yellow tip, mouthpiece low right; transparent face opening.
+Constraints: each is an independently compositable overlay, not a new character sprite. NO mascot, NO yellow disks, NO eyes, NO mouths, NO arms or legs, NO clothing/torsos. Faithfully retain distinctive shapes and colors of the concept references. All 15 must appear once in exact order.

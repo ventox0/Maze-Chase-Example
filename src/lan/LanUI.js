@@ -1,3 +1,4 @@
+import { LanHuntPanel } from "./LanHuntPanel.js";
 import { profileStorage } from "../account/ProfileStorage.js";
 import { LanPanels } from "./LanPanels.js";
 import { LanRewards } from "./LanRewards.js";
@@ -10,6 +11,7 @@ import {
 import { LanClient } from "./LanClient.js";
 import { LanRenderer } from "./LanRenderer.js";
 import { STRINGS } from "./strings.js";
+import { boyColor } from "../data/boy-colors.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -17,6 +19,7 @@ const el = (tag, className, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
+const uiGhostSkill = (ui, id, cooldown) => "Q · " + ui.t("ghostSkill_" + id) + (cooldown ? " · " + cooldown + "s" : "");
 const abilities = ["jump", "magnet", "boost", "shield"];
 
 export class LanUI {
@@ -58,6 +61,7 @@ export class LanUI {
       $("player-name").disabled = true;
     }
     this.panels = new LanPanels(this);
+    this.huntPanel = new LanHuntPanel(this);
     profileStorage.listeners.add(() => {
       this.rewards.wallet.load();
       this.renderWallet();
@@ -70,7 +74,13 @@ export class LanUI {
     this.translate();
     void this.initialize();
   }
+  // Hayalet avında kaçan oyuncunun adı rengine göre değişir (Blue Boy vb.).
+  heroName() {
+    const hero = this.state?.players?.find((p) => p.huntRole === "hero");
+    return boyColor(hero?.colorId).name;
+  }
   t(key, values = {}) {
+    values = { hero: this.heroName(), ...values };
     let text =
       STRINGS[this.language][key] || STRINGS[this.language].serverError;
     for (const [name, value] of Object.entries(values))
@@ -308,7 +318,7 @@ export class LanUI {
   async send(type, extra = {}) {
     try {
       // Oyun girdileri dükkân/ödül senkronizasyonunun ağ yanıtını beklemez.
-      if (!["direction", "ability"].includes(type))
+      if (!["direction", "ability", "ghostSwitch"].includes(type))
         await this.processRewards(this.state);
       await this.client.action(type, extra);
     } catch (error) {
@@ -331,7 +341,7 @@ export class LanUI {
       const keys = {
         ghost: "ghostEvent",
         hurt: "hurtEvent",
-        power: "powerEvent",
+        power: state.hunt ? "huntPowerEvent" : "powerEvent",
         bonusReady: "bonusEvent",
         bonus: "bonusCollected",
       };
@@ -377,20 +387,20 @@ export class LanUI {
       this.language,
       s.ownerId,
       this.status,
-      s.players.map((p) => [p.id, p.ready, p.connected, p.name, p.appearance]),
+      s.players.map((p) => [p.id, p.ready, p.connected, p.name, p.appearance, p.colorId]),
       s.spectators,
     ]);
     if (rosterKey !== this.rosterKey) {
       this.rosterKey = rosterKey;
       $("roster").replaceChildren(
-        ...s.players.map((p) => {
+        ...s.players.filter(p => !p.bot).map((p) => {
           const row = el("div", "roster-row"),
             dot = el("span", "player-dot");
           dot.style.background = p.color;
           const avatar = el("img", "roster-avatar");
           avatar.alt = "";
           avatar.src =
-            this.renderer.appearance?.source(p.appearance) ||
+            this.renderer.appearance?.source(p.appearance, p.colorId) ||
             "./assets/players/normal.webp";
           row.append(
             avatar,
@@ -428,7 +438,7 @@ export class LanUI {
         }),
       );
     }
-    $("room-loadout").hidden = spectator;
+    $("room-loadout").hidden = spectator || !!s.hunt;
     $("room-loadout").disabled = spectator || !lobby || !connected;
     $("room-q").value = me.loadout.q;
     $("room-e").value = me.loadout.e;
@@ -439,8 +449,8 @@ export class LanUI {
     $("start").hidden = !owner || !lobby;
     $("start").disabled =
       !connected ||
-      s.players.length < 2 ||
-      !s.players.every((p) => p.connected && p.ready);
+      s.players.filter(p => !p.bot).length < 2 ||
+      !s.players.filter(p => !p.bot).every((p) => p.connected && p.ready);
     $("next").hidden = !owner || s.state !== "roundComplete";
     $("next").disabled = !connected;
     $("rematch").hidden = !owner || s.state !== "finished";
@@ -472,6 +482,7 @@ export class LanUI {
         }),
       );
     }
+    $("map-label").textContent = this.t("mapSize", { cols: s.cols, rows: s.rows, ghosts: s.hunt ? 3 : MAX_LAN_GHOSTS });
     $("room-hint").textContent = this.t(
       spectator
         ? "spectatorHint"
@@ -483,7 +494,7 @@ export class LanUI {
             ? "roundHint"
             : s.state === "finished"
               ? "finishedHint"
-              : "playingHint",
+              : s.hunt ? (me.huntRole === "ghost" ? "huntHint" : "huntHeroHint") : "playingHint",
     );
     $("match-title").textContent = this.t(
       lobby
@@ -525,7 +536,8 @@ export class LanUI {
       message = this.t("roundComplete");
       detail = this.t("roundMessage");
     } else if (s.state === "finished") {
-      if (s.mode === "coop")
+      if (s.hunt) message = this.t(s.reason);
+      else if (s.mode === "coop")
         message = this.t(s.reason === "lives" ? "defeat" : "victory");
       else {
         const names = s.players
@@ -536,6 +548,9 @@ export class LanUI {
       }
       detail = this.t("finishedHint");
     }
+    this.huntPanel?.renderLobby(s, me, connected);
+    this.huntPanel?.render(s, me, connected);
+    if (s.hunt) $("lan-reward-status").textContent = this.t("huntRewardHint");
     this.panels?.renderLobby(s, me, connected);
     this.panels?.renderResults(s);
     this.panels?.renderNetwork();
@@ -547,7 +562,7 @@ export class LanUI {
       overlay.replaceChildren(el("strong", "", message), el("p", "", detail));
     const scoreKey = JSON.stringify([
       this.language,
-      s.players.map((p) => [p.id, p.score, p.lives, p.connected, p.name]),
+      s.players.map((p) => [p.id, p.score, p.lives, p.connected, p.name, p.color]),
     ]);
     if (scoreKey !== this.scoreKey) {
       this.scoreKey = scoreKey;
@@ -568,7 +583,7 @@ export class LanUI {
                 "score-name",
                 p.name + (p.id === me.id ? " · " + this.t("you") : ""),
               ),
-              el("span", "score-lives", "♥ " + p.lives),
+              el("span", "score-lives", p.huntRole === "ghost" ? this.t("huntGhostShort") : "♥ " + p.lives),
               el("strong", "score-points", p.score.toLocaleString()),
             );
             return row;
@@ -576,7 +591,13 @@ export class LanUI {
       );
     }
     for (const slot of ["q", "e"]) {
-      const cooldown = Math.ceil(me.cooldowns[slot]);
+      const ghost = me.huntRole === "ghost" ? s.ghosts.find(g => g.id === me.controlledGhost) : null;
+      const cooldown = Math.ceil(ghost && slot === "q" ? ghost.skillCooldown : me.cooldowns[slot]);
+      if (me.huntRole === "ghost") {
+        $("skill-" + slot).textContent = slot === "q" && ghost ? uiGhostSkill(this, ghost.id, cooldown) : slot.toUpperCase() + " · —";
+        $("skill-" + slot).disabled = slot !== "q" || !ghost || !connected || s.state !== "playing" || ghost.respawning || s.powerRemaining > 0 || cooldown > 0 || ghost.wallHop;
+        continue;
+      }
       $("skill-" + slot).textContent =
         slot.toUpperCase() +
         " · " +
@@ -630,7 +651,7 @@ export class LanUI {
         this.language === "tr" ? "tr-TR" : "en-US",
       ),
     });
-    $("lan-reward-status").textContent = this.t(this.rewardFeedback, {
+    $("lan-reward-status").textContent = this.t(this.state?.hunt ? "huntRewardHint" : this.rewardFeedback, {
       percent: LAN_REWARD_PERCENT,
       ...this.rewardValues,
     });
@@ -795,6 +816,11 @@ export class LanUI {
           arrowright: "right",
           d: "right",
         }[key];
+      if (["0", "1", "2", "3"].includes(key) && this.state.hunt) {
+        event.preventDefault();
+        if (!event.repeat) this.huntPanel.select(Number(key) - 1);
+        return;
+      }
       if (!dir && !["q", "e"].includes(key)) return;
       event.preventDefault();
       if (event.repeat) return;

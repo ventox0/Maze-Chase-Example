@@ -165,6 +165,7 @@ select:focus {
   border-color: #b4a3ee;
 }
 fieldset {
+  min-width: 0;
   border: 0;
   padding: 0;
   margin: 20px 0;
@@ -188,25 +189,77 @@ legend {
   padding: 11px 8px;
 }
 .mode-options {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .mode-options label {
+  min-width: 0;
+  margin: 8px 0 0;
   border: 1px solid #ffffff19;
   border-radius: 9px;
   padding: 12px 8px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
   align-items: center;
   gap: 6px;
-  flex: 1;
   color: white;
   font-size: 12px;
+}
+.mode-options label span {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+/* Menü de oyunda kullanılan karakterleri ve dört hücreli hayalet atlasını kullanır. */
+.mode-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 88px;
+  max-width: 100%;
+  height: 44px;
+  justify-self: center;
+  pointer-events: none;
+}
+.mode-character {
+  display: block;
+  width: 36px;
+  min-width: 0;
+  height: 40px;
+  object-fit: contain;
+}
+.mode-face-left { transform: scaleX(-1); }
+.mode-ghost {
+  display: block;
+  flex: 0 1 30px;
+  min-width: 0;
+  height: 40px;
+  background: url("../assets/ghosts/ghosts-1.png") 0 50% / 400% 100% no-repeat;
+}
+.mode-ghost-haze { background-position-x: 33.333333%; }
+.mode-ghost-glitch { background-position-x: 66.666667%; }
+.mode-ai-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  padding: 1px 4px;
+  border: 1px solid #35d0df80;
+  border-radius: 4px;
+  background: #0b0b17;
+  color: #88edfa;
+  font-size: 9px;
+  line-height: 1.2;
 }
 .mode-options label:has(input:checked) {
   background: #ffe15b11;
   border-color: #ffe15b88;
 }
 .mode-options input {
+  flex-shrink: 0;
   accent-color: #ffe15b;
 }
 .primary,
@@ -678,6 +731,40 @@ footer {
   margin-top: 18px;
   padding-top: 8px;
 }
+.color-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.color-choice button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--lan-border);
+  border-radius: 10px;
+  background: #ffffff06;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.color-choice button i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--boy-color);
+  box-shadow: 0 0 8px var(--boy-color);
+}
+.color-choice button[aria-pressed="true"] {
+  border-color: var(--boy-color);
+  background: color-mix(in srgb, var(--boy-color) 14%, transparent);
+}
+.color-choice button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .appearance-choice {
   display: flex;
   align-items: center;
@@ -838,3 +925,24 @@ footer {
 .header-end {
   flex-wrap: wrap;
 }
+
+.hunt-controls { margin: 12px 0; width: 100%; padding: 12px; border: 1px solid #465e8b; border-radius: 12px; background: #101c34; }
+.hunt-controls[hidden] { display: none; }
+.hunt-controls p { font-size: .85rem; margin: 8px 0; }
+.hunt-controls button { width: 100%; margin: 4px 0; padding: 9px 12px; border: 1px solid; border-radius: 8px; background: #1b2a44; color: #edf4ff; font: inherit; font-size: .8rem; cursor: pointer; }
+.hunt-controls button:disabled { opacity: .5; cursor: default; }
+.hunt-controls button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #fff; }
+.lobby-ghost-choice { margin: 14px 0; padding: 12px; border: 1px solid #7862b455; border-radius: 12px; background: #171526; }
+.lobby-ghost-choice[hidden] { display: none; }
+.lobby-ghost-choice strong { font-size: 13px; }
+.lobby-ghost-choice p { font-size: 11px; line-height: 1.5; color: var(--lan-muted); }
+.lobby-ghost-option { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 6px; padding: 6px 10px; color: #f1eff8; background: #111425; border: 1px solid #ffffff24; border-radius: 9px; text-align: left; }
+.lobby-ghost-option .mode-ghost { flex: 0 0 30px; height: 36px; }
+.lobby-ghost-option[aria-pressed="true"] { border-color: #ffe15b; background: #ffe15b15; }
+.mode-ghost-cinder { background-position-x: 100%; }
+.mode-ghost-rush,.mode-ghost-moss,.mode-ghost-dozer,.mode-ghost-shade { background-image: url("../assets/ghosts/ghosts-2.png"); }
+.mode-ghost-moss { background-position-x: 33.333333%; }
+.mode-ghost-dozer { background-position-x: 66.666667%; }
+.mode-ghost-shade { background-position-x: 100%; }
+.lobby-ghost-choice { max-height: 280px; overflow-y: auto; }
+.lobby-ghost-option small { color: #bcb0cd; font-size: 10px; }

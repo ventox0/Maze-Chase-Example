@@ -38,6 +38,8 @@ export class InputController extends GameComponent {
           event.target.id === "settings-button" ||
           event.target.id === "missions-button" ||
           event.target.id === "skip-transition" ||
+          event.target.dataset.controlGhost ||
+          event.target.id === "ghost-return-menu" ||
           event.target.dataset.mode ||
           event.target.id === "challenge-retry" ||
           event.target.id === "challenge-menu-button" ||
@@ -86,7 +88,10 @@ export class InputController extends GameComponent {
         if (!event.repeat) this.game.arcade.finishTransition();
         return;
       }
-      if (KEYS[key]) {
+      if (this.game.ghostMode.active && ["1", "2", "3"].includes(key)) {
+        event.preventDefault();
+        if (!event.repeat) this.game.ghostMode.switchTo(this.game.ghosts.entities[Number(key) - 1]?.id);
+      } else if (KEYS[key]) {
         event.preventDefault();
         this.game.player.setDirection(KEYS[key]);
       } else if (key === "k") {
@@ -94,7 +99,10 @@ export class InputController extends GameComponent {
         if (!event.repeat) this.game.saves.saveManual();
       } else if (key === "q" || key === "e") {
         event.preventDefault();
-        if (!event.repeat) this.game.abilities.useAbility(key);
+        if (!event.repeat) {
+          if (this.game.ghostMode.active && key === "q") this.game.ghostMode.useSkill();
+          else this.game.abilities.useAbility(key);
+        }
       } else if (event.code === "Space") {
         event.preventDefault();
         if (!event.repeat) this.game.togglePause();
@@ -109,6 +117,7 @@ export class InputController extends GameComponent {
       }
     });
     this.game.settings.bindEvents();
+    this.game.ghostModePanel.bindEvents();
     $("missions-button").addEventListener("click", this.game.missionMenu.open);
     $("missions-close").addEventListener("click", this.game.missionMenu.close);
     $("missions-prev").addEventListener("click", () =>
@@ -142,6 +151,9 @@ export class InputController extends GameComponent {
           this.game.challengeMenu.chooseMode(button.dataset.mode),
         ),
       );
+    document.querySelectorAll("[data-start-ghost]").forEach(button =>
+      button.addEventListener("click", () => this.game.ghostMode.chooseStartingGhost(button.dataset.startGhost)),
+    );
     $("challenge-reroll").addEventListener(
       "click",
       this.game.challengeMenu.reroll,

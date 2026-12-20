@@ -5,6 +5,7 @@ import { SHOP_ITEMS } from "../data/shop.js";
 import { isMissionCosmetic } from "../data/cosmeticRewards.js";
 import { MISSION_BY_ID } from "../data/missions.js";
 import { purchasePrices } from "../data/purchasePrices.js";
+import { drawAvatar } from "../rendering/AvatarComposer.js";
 import { AVATAR_SIZE, avatarLayout } from "../rendering/AvatarLayout.js";
 
 // Puan dükkânı: önizleme ve satın alma. Görünüm düzenleme ayrı menüdedir.
@@ -220,12 +221,7 @@ export class PointShop extends GameComponent {
       hat ? hat.width || hat.naturalWidth : 0,
       hat ? hat.height || hat.naturalHeight : 0,
     );
-    const b = layout.body;
-    c.drawImage(body, b.x, b.y, b.width, b.height);
-    if (layout.hat) {
-      const h = layout.hat;
-      c.drawImage(hat, h.x, h.y, h.width, h.height);
-    }
+    drawAvatar(c, body, hat, layout, head);
     const source = image.toDataURL("image/png");
     if (this.avatarCache.size >= 96) {
       const oldest = this.avatarCache.keys().next().value;

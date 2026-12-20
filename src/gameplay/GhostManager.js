@@ -16,7 +16,7 @@ export class GhostManager extends GameComponent {
       this.game.movement.move(
         ghost,
         this.ghostSpeed(ghost) * dt,
-        this.chooseGhostDirection,
+        this.game.ghostMode?.controls(ghost) ? this.game.ghostMode.chooseDirection : this.chooseGhostDirection,
       );
     }
   }
@@ -52,7 +52,7 @@ export class GhostManager extends GameComponent {
         row: this.game.player.entity.row,
       };
     if (!frightened) {
-      if (ghost.id === "pinky") {
+      if (ghost.id === "haze") {
         const d = DIRS[this.game.player.entity.dir];
         for (let i = 1; i <= 2; i++) {
           if (
@@ -135,47 +135,39 @@ export class GhostManager extends GameComponent {
     return Math.max(0, this.game.gameTime - ghost.skillEpoch) % seconds;
   }
 
-  sprinting(ghost) {
-    const phase = this.ghostCycle(ghost, 9);
-    return (
-      ghost.id === "rush" &&
-      this.ghostSkillsEnabled(ghost) &&
-      phase >= 7 &&
-      phase < 8.4
-    );
+  manualControlled(ghost) {
+    return !!(this.game.ghostMode?.controls(ghost) || this.game.hunt?.controller(ghost));
   }
-
+  sprinting(ghost) {
+    const manual = this.game.gameTime < (ghost.manualUntil || 0);
+    if (!this.ghostSkillsEnabled(ghost)) return false;
+    if (["blaze", "cinder", "rush"].includes(ghost.id) && manual) return true;
+    const phase = this.ghostCycle(ghost, 9);
+    return ghost.id === "rush" && !this.manualControlled(ghost) && phase >= 7 && phase < 8.4;
+  }
   mossActive(ghost) {
     const phase = this.ghostCycle(ghost, 8);
-    return (
-      ghost.id === "moss" &&
-      this.ghostSkillsEnabled(ghost) &&
-      phase >= 4 &&
-      phase < 7
-    );
+    return ghost.id === "moss" && this.ghostSkillsEnabled(ghost) &&
+      (this.game.gameTime < (ghost.manualUntil || 0) || (!this.manualControlled(ghost) && phase >= 4 && phase < 7));
   }
 
-  playerSlowed() {
-    if (
-      !this.game.player.entity ||
-      !this.entities ||
-      this.game.abilities.jump ||
-      this.game.maze.phase !== "maze" ||
-      this.game.gameTime < this.game.abilities.shieldUntil ||
-      this.game.gameTime < this.game.powerUntil
-    )
-      return false;
+  playerSpeedMultiplier() {
+    if (!this.game.player.entity || !this.entities || this.game.abilities.jump ||
+        this.game.maze.phase !== "maze" || this.game.gameTime < this.game.abilities.shieldUntil ||
+        this.game.gameTime < this.game.powerUntil) return 1;
     const p = this.game.movement.position(this.game.player.entity);
-    return this.entities.some(
-      (g) =>
-        this.mossActive(g) &&
-        Math.hypot(
-          p.x - this.game.movement.position(g).x,
-          p.y - this.game.movement.position(g).y,
-        ) <=
-          TILE * 2,
-    );
+    let multiplier = 1;
+    for (const g of this.entities) {
+      if (!this.ghostSkillsEnabled(g)) continue;
+      const active = this.game.gameTime < (g.manualUntil || 0);
+      const distance = Math.hypot(p.x - this.game.movement.position(g).x, p.y - this.game.movement.position(g).y);
+      if (g.id === "haze" && active && distance <= TILE * 2) multiplier = Math.min(multiplier, .8);
+      if (g.id === "moss" && this.mossActive(g) && distance <= TILE * (active ? 3 : 2)) multiplier = Math.min(multiplier, .8);
+      if (g.id === "dozer" && active && distance <= TILE * 1.5) multiplier = Math.min(multiplier, .5);
+    }
+    return multiplier;
   }
+  playerSlowed() { return this.playerSpeedMultiplier() < 1; }
 
   ghostSpeed(ghost) {
     const base =
@@ -185,7 +177,10 @@ export class GhostManager extends GameComponent {
       (this.game.challenges.active && !this.ghostFrightened(ghost)
         ? this.game.challenges.current.ghostMultiplier
         : 1) *
-      (this.ghostFrightened(ghost) ? 0.7 : this.sprinting(ghost) ? 1.35 : 1)
+      (this.ghostFrightened(ghost) ? 0.7 : this.sprinting(ghost)
+        ? (this.game.gameTime < (ghost.manualUntil || 0)
+          ? ({ blaze: 1.35, cinder: 1.2, rush: 1.6, dozer: 1.5 }[ghost.id] || 1.35)
+          : 1.35) : 1)
     );
   }
 
@@ -220,6 +215,7 @@ export class GhostManager extends GameComponent {
     }
     if (
       ghost.id !== "shade" ||
+      this.manualControlled(ghost) ||
       this.game.gameTime < ghost.skillReadyAt ||
       ghost.progress > 0.000001
     )

@@ -15,7 +15,8 @@ export class PlayerController extends GameComponent {
       (4.65 + Math.min(game.level - 1, 8) * 0.12) *
       TILE *
       (game.gameTime < game.abilities.boostUntil ? BOOST_MULTIPLIER : 1) *
-      (game.ghosts.playerSlowed() ? 0.8 : 1);
+      game.ghosts.playerSpeedMultiplier() *
+      (game.ghostMode?.active ? 0.8 : 1);
     if (game.abilities.jump) game.abilities.advanceJump(dt);
     else {
       this.eatPellet();
@@ -30,6 +31,7 @@ export class PlayerController extends GameComponent {
   }
 
   setDirection(dir) {
+    if (this.game.ghostMode?.active) { this.game.ghostMode.setDirection(dir); return; }
     this.entity.next = dir;
     if (this.game.state !== "playing" || this.game.abilities.jump) return;
     if (this.entity.progress > 0 && dir === OPPOSITE[this.entity.dir])
@@ -37,6 +39,7 @@ export class PlayerController extends GameComponent {
   }
 
   choosePlayerDirection() {
+    if (this.game.ghostMode?.active) return this.game.ghostMode.brain.choose();
     if (
       this.game.abilities.pendingJumpUntil > this.game.gameTime &&
       this.game.gameTime >= this.game.abilities.jumpReadyAt &&

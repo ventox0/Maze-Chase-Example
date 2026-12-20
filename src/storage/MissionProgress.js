@@ -81,7 +81,7 @@ export class MissionProgress extends GameComponent {
         source.stats.bestRunScore = Math.max(
           source.stats.bestRunScore,
           this.profile.stats.bestRunScore,
-          this.game.highScore,
+          this.game.ghostMode?.active ? 0 : this.game.highScore,
           this.game.challenges.best,
         );
         this.profile = source;
@@ -121,6 +121,7 @@ export class MissionProgress extends GameComponent {
     this.legacyFence = legacyFence;
   }
   record(metric, amount = 1) {
+    if (this.game.ghostMode?.active) return;
     if (
       !MISSION_COUNTERS.includes(metric) ||
       !this.validNumber(amount) ||
@@ -147,6 +148,7 @@ export class MissionProgress extends GameComponent {
     this.persist();
   }
   observeScore() {
+    if (this.game.ghostMode?.active) return;
     if (this.game.score <= this.profile.stats.bestRunScore) return;
     this.refresh();
     this.profile.stats.bestRunScore = Math.max(

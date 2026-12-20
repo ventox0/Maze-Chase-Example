@@ -5,7 +5,7 @@ export const LAN_MAP_OPTIONS = [
   { id: "crossroads", styleLevel: 3, tr: "Kavşaklar", en: "Crossroads" },
   { id: "rings", styleLevel: 4, tr: "Çevre Yolu", en: "Ring Roads" },
 ];
-export const LAN_MODES = ["coop", "race"];
+export const LAN_MODES = ["coop", "race", "ghostPvp", "ghostAi"];
 export const LAN_RECONNECT_MS = 30000;
 export const LAN_STALE_MS = 6000;
 export function normalizeAppearance(value) {

@@ -47,8 +47,8 @@
               id="player-name"
               maxlength="22"
               autocomplete="nickname"
-              placeholder="Pac 1"
-              value="Pac 1"
+              placeholder="Player 1"
+              value="Player 1"
             />
             <fieldset id="setup-loadout">
               <legend data-t="loadout">İki yetenek seç</legend>
@@ -65,17 +65,26 @@
             <fieldset id="mode-choice">
               <legend data-t="mode">Oda modu</legend>
               <div class="mode-options">
-                <label
-                  ><input type="radio" name="mode" value="coop" checked /><span
-                    data-t="coop"
-                    >İş birliği</span
-                  ></label
-                ><label
-                  ><input type="radio" name="mode" value="race" /><span
-                    data-t="race"
-                    >Puan yarışı</span
-                  ></label
-                >
+                <label>
+                  <input type="radio" name="mode" value="coop" checked />
+                  <div class="mode-icon" aria-hidden="true"><img class="mode-character " src="./assets/players/normal.webp" width="36" height="40" alt="" /><img class="mode-character mode-face-left" src="./assets/players/normal.webp" width="36" height="40" alt="" /></div>
+                  <span data-t="coop">İş birliği</span>
+                </label>
+                <label>
+                  <input type="radio" name="mode" value="race" />
+                  <div class="mode-icon" aria-hidden="true"><img class="mode-character " src="./assets/players/normal.webp" width="36" height="40" alt="" /><img class="mode-character " src="./assets/players/boost.webp" width="36" height="40" alt="" /></div>
+                  <span data-t="race">Puan yarışı</span>
+                </label>
+                <label>
+                  <input type="radio" name="mode" value="ghostPvp" />
+                  <div class="mode-icon" aria-hidden="true"><img class="mode-character " src="./assets/players/normal.webp" width="36" height="40" alt="" /><i class="mode-ghost mode-ghost-blaze"></i></div>
+                  <span data-t="ghostPvp">Hayalet avı · Oyuncuya karşı</span>
+                </label>
+                <label>
+                  <input type="radio" name="mode" value="ghostAi" />
+                  <div class="mode-icon" aria-hidden="true"><i class="mode-ghost mode-ghost-blaze"></i><i class="mode-ghost mode-ghost-haze"></i><i class="mode-ghost mode-ghost-glitch"></i><b class="mode-ai-badge">AI</b></div>
+                  <span data-t="ghostAi">Hayalet avı · Yapay zekâya karşı</span>
+                </label>
               </div>
             </fieldset>
             <p id="mode-description" class="muted"></p>
@@ -124,6 +133,8 @@
                   <option value="all" data-t="filterAll">Hepsi</option>
                   <option value="coop" data-t="coop">İş birliği</option>
                   <option value="race" data-t="race">Puan yarışı</option>
+                  <option value="ghostPvp" data-t="ghostPvp">Hayalet avı · Oyuncuya karşı</option>
+                  <option value="ghostAi" data-t="ghostAi">Hayalet avı · AI</option>
                 </select></label
               ><label
                 ><span data-t="filterStatus">Durum</span
@@ -149,6 +160,8 @@
               </div>
               <span id="room-mode" class="pill"></span>
             </div>
+            <div id="hunt-controls" class="hunt-controls" hidden></div>
+            <section id="lobby-ghost-choice" class="lobby-ghost-choice" hidden></section>
             <label for="invite" data-t="invite"
               >Arkadaşına bu bağlantıyı gönder</label
             ><input
@@ -171,6 +184,8 @@
                 Hazır olmadan önce oyunu seç. Eşitlikte oda sahibinin oyu
                 belirler.
               </p>
+              <h3 id="color-title" data-t="colorTitle">Rengin</h3>
+              <div id="color-choice" class="color-choice" role="group" aria-labelledby="color-title"></div>
               <div class="appearance-choice">
                 <img id="my-appearance" width="64" height="64" alt="" />
                 <div>

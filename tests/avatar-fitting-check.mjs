@@ -7,13 +7,13 @@ const heads = SHOP_ITEMS.filter((p) => p.category === "head");
 const outfits = SHOP_ITEMS.filter(
   (p) => p.category === "outfit" && !p.exclusive,
 );
-assert.equal(heads.length, 20);
+assert.equal(heads.length, 35);
 for (const item of heads)
   assert.ok(HEAD_MOUNTS[item.id], "Başlık bağlantısı eksik: " + item.id);
 for (const item of outfits)
   assert.ok(BODY_HEAD_ANCHORS[item.id], "Kostüm kafası eksik: " + item.id);
 console.log(
-  "PASS 20 başlık ve tüm birleştirilebilir kostümler için hizalama verisi",
+  "PASS 35 başlık ve tüm birleştirilebilir kostümler için hizalama verisi",
 );
 
 let combinations = 0;
@@ -22,7 +22,7 @@ for (const outfit of [null, ...outfits.map((item) => item.id)]) {
     ? SHOP_ATLAS_REGIONS.outfits[SHOP_ITEMS.find((p) => p.id === outfit).index]
     : [0, 0, 384, 384];
   for (const head of heads) {
-    const region = SHOP_ATLAS_REGIONS.heads[head.index];
+    const region = SHOP_ATLAS_REGIONS[head.atlas || "heads"][head.index];
     const layout = avatarLayout(
       dims[2],
       dims[3],
@@ -46,7 +46,7 @@ for (const outfit of [null, ...outfits.map((item) => item.id)]) {
         1e-9,
     );
     assert.ok(
-      Math.abs(layout.hat.width / layout.hat.height - region[2] / region[3]) <
+      Math.abs(layout.hat.width / layout.hat.height - (region[2] / region[3]) * (layout.face.radius / layout.face.radiusY)) <
         1e-9,
     );
     const mount = HEAD_MOUNTS[head.id];
@@ -60,6 +60,9 @@ for (const outfit of [null, ...outfits.map((item) => item.id)]) {
     );
     assert.ok(
       Math.abs(mount[2] * layout.hat.width - layout.face.radius) < 1e-9,
+    );
+    assert.ok(
+      Math.abs(mount[2] * region[2] / region[3] * layout.hat.height - layout.face.radiusY) < 1e-9,
     );
     combinations++;
   }

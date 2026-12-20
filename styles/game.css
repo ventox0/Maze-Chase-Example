@@ -131,7 +131,7 @@ canvas {
 .overlay[hidden] {
   display: none;
 }
-.hero-pac {
+.hero-boy {
   width: 61px;
   height: 61px;
   margin-bottom: 23px;
@@ -148,7 +148,7 @@ canvas {
   );
   filter: drop-shadow(0 0 18px #ffe15b40);
 }
-.hero-pac.with-sprite {
+.hero-boy.with-sprite {
   background: transparent;
   clip-path: none;
   border-radius: 0;

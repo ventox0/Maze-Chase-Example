@@ -43,6 +43,7 @@ export class ChallengeMode extends GameComponent {
   }
   start(definition) {
     if (!definition) return;
+    this.game.ghostMode?.leave();
     // Menüden gelen tanım yalnızca doğrulanmış tohum ve zorlukla yeniden üretilir.
     const challenge = generateChallenge(definition.seed, definition.difficulty);
     if (!this.active) this.campaignHigh = this.game.highScore;

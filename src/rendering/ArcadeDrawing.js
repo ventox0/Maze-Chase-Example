@@ -131,16 +131,67 @@ export function drawGhostEffects(
   phase,
   sprinting,
   hop,
+  reduced = false,
 ) {
   if (!enabled) return;
+  const motion = reduced ? 0 : time;
   ctx.save();
   ctx.lineWidth = 1.2;
-  if (ghost.id === "moss" && phase >= 3 && phase < 7) {
+  if (ghost.id === "haze" && (ghost.skillActive || time < (ghost.manualUntil || 0))) {
+    // Gerçek etki alanı iki hücre: halkalar yalnızca bu sınır içinde kalır.
+    ctx.strokeStyle = "#f4a0dbbb";
+    ctx.fillStyle = "#f4a0db1c";
+    ctx.beginPath(); ctx.arc(p.x, p.y, TILE * 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 2; i++) {
+      const pulse = reduced ? (i + 1) / 3 : ((motion * 0.85 + i / 2) % 1);
+      ctx.globalAlpha = 0.55 * (1 - pulse);
+      ctx.beginPath(); ctx.arc(p.x, p.y, TILE * (0.35 + pulse * 1.6), 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < 4; i++) {
+      const angle = i * Math.PI / 2 + motion * 1.6;
+      ctx.fillStyle = "#ffe2f6";
+      ctx.beginPath(); ctx.arc(p.x + Math.cos(angle) * TILE * 1.25, p.y + Math.sin(angle) * TILE * 1.25, 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (["blaze", "cinder", "rush"].includes(ghost.id) && sprinting) {
+    const d = DIRS[ghost.dir] || DIRS.left;
+    ctx.strokeStyle = "#ff9a45"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 14 + Math.sin(motion * 14) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const trail = 18 + i * 8 + (reduced ? 0 : (motion * 42 + i * 4) % 8);
+      const side = (i - 1) * 6;
+      ctx.globalAlpha = 0.8 - i * 0.2;
+      ctx.beginPath();
+      ctx.moveTo(p.x - d.x * trail - d.y * side, p.y - d.y * trail + d.x * side);
+      ctx.lineTo(p.x - d.x * (trail + 9) - d.y * side, p.y - d.y * (trail + 9) + d.x * side);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (["glitch", "shade"].includes(ghost.id) && hop && !ghost.respawning) {
+    const dx = hop.to.x - hop.from.x, dy = hop.to.y - hop.from.y;
+    ctx.strokeStyle = "#35d0df99"; ctx.lineWidth = 2; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(hop.from.x, hop.from.y); ctx.lineTo(hop.to.x, hop.to.y); ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = 0; i < 3; i++) {
+      const t = reduced ? (i + 1) / 4 : (motion * 2 + i / 3) % 1;
+      ctx.globalAlpha = 0.55 * (1 - t);
+      ctx.strokeRect(hop.from.x + dx * t - 3, hop.from.y + dy * t - 3, 6, 6);
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (ghost.id === "dozer" && (ghost.skillActive || time < (ghost.manualUntil || 0))) {
+    ctx.strokeStyle = "#ffd252cc"; ctx.fillStyle = "#ffd25220"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, TILE * 1.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(p.x, p.y, TILE * (1 + Math.sin(motion * 7) * .12), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (ghost.id === "moss" && ((phase >= 3 && phase < 7) || ghost.skillActive || time < (ghost.manualUntil || 0))) {
     ctx.strokeStyle = phase < 4 ? "#69e44855" : "#69e448b0";
     ctx.fillStyle = phase < 4 ? "#69e44808" : "#69e44818";
     ctx.setLineDash(phase < 4 ? [3, 5] : []);
     ctx.beginPath();
-    ctx.arc(p.x, p.y, TILE * 2, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, TILE * ((ghost.skillActive || time < (ghost.manualUntil || 0)) ? 3 : 2), 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }
@@ -184,10 +235,28 @@ export function drawGhost(
   frightened,
   blink,
   respawning,
+  animation = null,
 ) {
   const color = frightened ? (blink ? "#e5e9ff" : "#7186f8") : ghost.color;
   ctx.save();
   ctx.translate(p.x, p.y);
+  if (animation && !respawning && !frightened) {
+    const { reduced, sprinting, active, hopping, progress = 0 } = animation;
+    const pulse = reduced ? 0 : Math.sin(time * 12 + (ghost.index || 0));
+    if (["blaze", "cinder", "rush"].includes(ghost.id) && sprinting) {
+      const horizontal = Math.abs((DIRS[ghost.dir] || DIRS.left).x);
+      ctx.scale(horizontal ? 1.12 : 0.92, horizontal ? 0.92 : 1.12);
+      ctx.shadowColor = "#ff753d"; ctx.shadowBlur = 10;
+    } else if (ghost.id === "haze" && active) {
+      ctx.scale(1 + pulse * 0.045, 1 - pulse * 0.045);
+      ctx.shadowColor = "#ff80ce"; ctx.shadowBlur = 8;
+    } else if (["glitch", "shade"].includes(ghost.id) && hopping) {
+      const arc = reduced ? 0 : Math.sin(Math.max(0, Math.min(1, progress)) * Math.PI);
+      ctx.scale(1 + arc * 0.14, 1 - arc * 0.13);
+      ctx.globalAlpha = 0.78;
+      ctx.shadowColor = "#35d0df"; ctx.shadowBlur = 12;
+    }
+  }
   if (respawning) ctx.globalAlpha = 0.45;
   if (!frightened && sprite) {
     const height = TILE * 1.5,

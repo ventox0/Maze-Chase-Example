@@ -1,0 +1,73 @@
+#menu-modes{flex-wrap:wrap}
+.ghost-mode-panel{order:-3;border-color:#7561b44f}
+.ghost-mode-panel[hidden],.ghost-quick-switch[hidden],#ghost-return-menu[hidden]{display:none}
+html[data-ghost-mode="true"] #normal-controls,html[data-ghost-mode="true"] #normal-ghost-card,html[data-ghost-mode="true"] .abilities,html[data-ghost-mode="true"] .character-view{display:none}
+.ghost-control-help{font-size:11px;line-height:1.7;color:#aba4bf;margin:12px 0}
+.ghost-controlled{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;font-size:9px;color:#aaa0bf;letter-spacing:1px}
+.ghost-controlled strong{font-size:14px;letter-spacing:0;color:#f2edff}
+.ghost-control-list{display:grid;gap:9px}
+.ghost-pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;background:#151424;border:1px solid #3b344c;border-radius:10px;color:var(--text);cursor:pointer;font:inherit}
+.ghost-pick img{width:27px;height:36px;object-fit:contain;flex-shrink:0}
+.ghost-pick span{flex:1;min-width:0}.ghost-pick strong{display:block;font-size:12px;color:var(--ghost)}
+.ghost-pick small{display:block;font-size:9px;line-height:1.7;color:#a39cb5;margin-top:3px}
+.ghost-pick kbd{font:9px ui-monospace,monospace;color:#ada6c1;border:1px solid #493e5c;border-radius:4px;padding:3px 5px;background:#232033}
+.ghost-pick.selected{border-color:var(--ghost);background:color-mix(in srgb,var(--ghost) 9%,#151424);box-shadow:inset 3px 0 var(--ghost)}
+.ghost-pick:disabled:not(.selected){opacity:.48;cursor:default}.ghost-pick.selected:disabled{cursor:default}
+.ghost-pick:hover:not(:disabled){border-color:var(--ghost)}.ghost-pick:focus-visible{outline:2px solid #ffe15b;outline-offset:3px}
+.ghost-switch-status{font-size:10px;color:#c1aff1;margin:16px 0 8px}
+.ghost-switch-track{height:4px;border-radius:9px;overflow:hidden;background:#282039}.ghost-switch-track i{display:block;height:100%;background:#b397ff;border-radius:9px}
+.ghost-target-status{font-size:11px;color:#ffe15b;line-height:1.7;border-top:1px solid #332a44;padding-top:14px;margin:18px 0 0}
+.ghost-quick-switch{display:none}
+@media(max-width:680px){
+ .ghost-quick-switch{display:block;padding:10px 12px;border-bottom:1px solid #292238}
+ .ghost-quick-switch>p{font-size:9px;line-height:1.5;color:#c3b3e6;margin:0 0 8px}
+ .ghost-quick-switch>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .ghost-quick-switch .ghost-pick{padding:7px 4px;gap:5px;justify-content:center;text-align:center}
+ .ghost-quick-switch .ghost-pick img{width:18px;height:25px}.ghost-quick-switch .ghost-pick strong{font-size:9px}.ghost-quick-switch .ghost-pick small{font-size:7px;line-height:1.4}.ghost-quick-switch .ghost-pick kbd{display:none}
+}
+.ghost-skill-button{width:100%;margin-top:10px;padding:11px;border:1px solid #ffe15b88;border-radius:9px;background:#ffe15b16;color:#ffe15b;font:inherit;font-size:11px;cursor:pointer}
+.ghost-skill-button:disabled{opacity:.45;cursor:default}
+.solo-ghost-choice { width: 100%; max-width: 300px; margin: 4px auto 9px; }
+.solo-ghost-choice[hidden] { display: none; }
+.overlay .solo-ghost-choice > p { margin: 0 0 6px; color: #d1c7e8; font-size: 10px; line-height: 1.3; }
+.solo-ghost-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.solo-ghost-options button { min-width: 0; padding: 5px 3px; border: 1px solid #554669; border-radius: 9px; background: #191625; color: #f3efff; cursor: pointer; font: inherit; }
+.solo-ghost-options button[aria-pressed="true"] { border-color: #ffe15b; background: #ffe15b1d; }
+.solo-ghost-options strong,.solo-ghost-options small { display: block; font-size: 10px; line-height: 1.3; }
+.solo-ghost-options small { color: #bcb0cd; font-size: 8px; margin-top: 2px; }
+.solo-ghost-sprite { display: block; width: 30px; height: 36px; margin: auto; background: url("../assets/ghosts/ghosts-1.png") 0 50% / 400% 100% no-repeat; }
+.solo-ghost-haze { background-position-x: 33.333333%; }
+.solo-ghost-glitch { background-position-x: 66.666667%; }
+@media (max-width: 680px) {
+ .overlay.solo-ghost-menu { overflow-y: auto; justify-content: safe center; padding: 8px 12px; }
+ .overlay.solo-ghost-menu .hero-boy { display: none; }
+ .overlay.solo-ghost-menu .overlay-kicker { margin-bottom: 3px; }
+ .overlay.solo-ghost-menu h2 { font-size: 18px; margin-bottom: 3px; }
+ .overlay.solo-ghost-menu #overlay-description { font-size: 9px; line-height: 1.3; margin-bottom: 3px; }
+ .overlay.solo-ghost-menu .menu-language, .overlay.solo-ghost-menu .menu-modes { margin-top: 3px; }
+ .overlay.solo-ghost-menu .menu-language button, .overlay.solo-ghost-menu .menu-modes button { padding: 4px 8px; font-size: 9px; }
+ .overlay.solo-ghost-menu .solo-ghost-choice { margin: 3px auto; }
+ .overlay.solo-ghost-menu .solo-ghost-choice > p { margin-bottom: 3px; font-size: 9px; }
+ .overlay.solo-ghost-menu .solo-ghost-options button { padding: 3px 2px; }
+ .overlay.solo-ghost-menu .solo-ghost-sprite { width: 23px; height: 28px; }
+ .overlay.solo-ghost-menu .primary { margin-top: 5px; padding: 7px 12px; }
+ .overlay.solo-ghost-menu .resume-game { margin-top: 4px; padding: 5px 9px; }
+ .overlay.solo-ghost-menu .hint { display: none; }
+}
+.solo-ghost-choice { max-width: 380px; }
+.solo-ghost-options { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.solo-ghost-cinder { background-position-x: 100%; }
+.solo-ghost-rush,.solo-ghost-moss,.solo-ghost-dozer,.solo-ghost-shade { background-image: url("../assets/ghosts/ghosts-2.png"); }
+.solo-ghost-moss { background-position-x: 33.333333%; }
+.solo-ghost-dozer { background-position-x: 66.666667%; }
+.solo-ghost-shade { background-position-x: 100%; }
+.overlay.solo-ghost-menu { overflow-y: auto; justify-content: safe center; }
+@media(max-width:680px){.overlay.solo-ghost-menu .solo-ghost-sprite { width: 18px; height: 22px; }.overlay.solo-ghost-menu .solo-ghost-options strong,.overlay.solo-ghost-menu .solo-ghost-options small { font-size: 8px; }.overlay.solo-ghost-menu .solo-ghost-options { gap: 3px; }}
+.overlay.solo-ghost-menu .hero-boy { display: none; }
+.overlay.solo-ghost-menu .overlay-kicker { margin-bottom: 4px; }
+.overlay.solo-ghost-menu h2 { margin-bottom: 6px; }
+.overlay.solo-ghost-menu #overlay-description { margin-bottom: 4px; line-height: 1.35; }
+.overlay.solo-ghost-menu .menu-language, .overlay.solo-ghost-menu .menu-modes { margin-top: 5px; }
+.overlay.solo-ghost-menu .primary { margin-top: 7px; }
+.overlay.solo-ghost-menu .resume-game { margin-top: 4px; }
+.overlay.solo-ghost-menu .hint { margin-top: 3px; }

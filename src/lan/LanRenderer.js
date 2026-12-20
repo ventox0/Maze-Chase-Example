@@ -212,7 +212,9 @@ export class LanRenderer {
         previous.state.gameTime +
         (next.state.gameTime - previous.state.gameTime) * blend,
       players: players.map((player) => player.id === local?.id ? local : player),
-      ghosts: interpolate(next.state.ghosts, previous.state.ghosts),
+      ghosts: interpolate(next.state.ghosts, previous.state.ghosts).map(g =>
+        local?.huntRole === "ghost" && g.id === local.controlledGhost
+          ? { ...g, x: local.x, y: local.y, dir: local.dir } : g),
     };
   }
   frame = (now) => {
@@ -285,7 +287,7 @@ export class LanRenderer {
       );
     }
     for (const player of state.players) {
-      if (player.lives <= 0 || player.respawning || !player.connected) continue;
+      if (player.huntRole === "ghost" || player.lives <= 0 || player.respawning || !player.connected) continue;
       drawAbilities(
         c,
         player,
@@ -295,6 +297,10 @@ export class LanRenderer {
       );
     }
     for (const ghost of state.ghosts) {
+      if (ghost.controllerId) {
+        c.save(); c.strokeStyle = ghost.controllerId === this.myId ? "#fff" : ghost.color;
+        c.lineWidth = 2; c.beginPath(); c.ellipse(ghost.x, ghost.y + TILE * .4, TILE * .5, TILE * .15, 0, 0, Math.PI * 2); c.stroke(); c.restore();
+      }
       drawGhostEffects(
         c,
         ghost,
@@ -304,6 +310,7 @@ export class LanRenderer {
         ghost.skillPhase,
         ghost.sprinting,
         ghost.hop,
+        this.reduced,
       );
       const blink =
         ghost.frightened &&
@@ -319,10 +326,12 @@ export class LanRenderer {
         ghost.frightened,
         blink,
         ghost.respawning,
+        { reduced: this.reduced, sprinting: ghost.sprinting, active: ghost.skillActive && ghost.skillsEnabled,
+          hopping: ghost.wallHop, progress: ghost.hopProgress },
       );
     }
     for (const player of state.players) {
-      if (player.lives <= 0) continue;
+      if (player.huntRole === "ghost" || player.lives <= 0) continue;
       let animation = this.animations.get(player.id);
       if (!animation) {
         animation = new PlayerAnimation();
@@ -347,8 +356,8 @@ export class LanRenderer {
         animation.pose(this.reduced),
         player.skin === "normal" &&
           (player.appearance?.outfit || player.appearance?.head)
-          ? this.appearance.sprite(player.appearance)
-          : this.players[player.skin],
+          ? this.appearance.sprite(player.appearance, player.colorId)
+          : this.appearance.tint(this.players[player.skin], player.colorId),
         player.dir,
         player.jumpVisual,
         alpha,

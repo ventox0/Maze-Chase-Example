@@ -205,7 +205,7 @@ console.log(
   "PASS pellet changes preserve the wall cache; geometry changes invalidate it",
 );
 const w = new LanWorld("coop");
-const p = w.addPlayer("p", "Pac", 0);
+const p = w.addPlayer("p", "Player", 0);
 p.abilities.boostUntil = 9;
 p.abilities.jump = {
   from: { x: 36, y: 36 },

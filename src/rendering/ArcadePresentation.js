@@ -98,7 +98,7 @@ export class ArcadePresentation extends GameComponent {
     $("level-transition").hidden = this.game.state !== "transition";
     if (!this.transition) return;
     $("transition-number").textContent = this.game.i18n.t(
-      this.game.challenges.active ? "challenge.title" : "arcade.level",
+      this.game.ghostMode.active ? "ghostMode.title" : this.game.challenges.active ? "challenge.title" : "arcade.level",
       {
         level: this.game.level,
       },
@@ -111,8 +111,9 @@ export class ArcadePresentation extends GameComponent {
             : this.game.level,
         ).id,
     );
-    $("transition-ghosts").textContent = this.game.ghosts
-      .levelGhosts(this.game.level)
+    $("transition-ghosts").textContent = (this.game.ghostMode.active
+      ? this.game.ghosts.entities
+      : this.game.ghosts.levelGhosts(this.game.level))
       .map((g) => g.name)
       .join(" · ");
     $("transition-progress").style.width =

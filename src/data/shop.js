@@ -1,3 +1,4 @@
+import { NEW_HEADS, NEW_HEAD_REGIONS } from "./newHeads.js";
 import { FULL_SUITS } from "./fullSuits.js";
 
 // Sabit ürün kimlikleri envanter ve hesap kayıtlarının sözleşmesidir.
@@ -523,6 +524,7 @@ const BASE_SHOP_ITEMS = [
     wrap: false,
   },
   ...FULL_SUITS,
+  ...NEW_HEADS,
 ];
 
 // Tam giysi fiyatları üç katına çıkarılır; eski alışveriş bedeli korunur.
@@ -533,6 +535,7 @@ export const SHOP_ITEMS = BASE_SHOP_ITEMS.map((item) =>
 );
 
 export const SHOP_ATLAS_REGIONS = {
+  newHeads: NEW_HEAD_REGIONS,
   heads: [
     [53, 16, 249, 219],
     [369, 18, 286, 205],

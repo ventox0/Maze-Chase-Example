@@ -51,6 +51,7 @@ export class MazeMap extends GameComponent {
   }
 
   collectPellet(col, row, magnetic = false) {
+    if (this.game.ghostMode?.active) { this.game.ghostMode.collectPellet(col, row); return; }
     const value = this.grid[row][col];
     if (value === 4) {
       if (

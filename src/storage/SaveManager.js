@@ -111,6 +111,7 @@ export class SaveManager extends GameComponent {
 
   canSave() {
     return (
+      !this.game.ghostMode.active &&
       !this.game.challenges.active &&
       !this.game.missionMenu.dialog.open &&
       ["playing", "paused", "cutscene", "victory"].includes(this.game.state) &&
@@ -253,6 +254,10 @@ export class SaveManager extends GameComponent {
       )
         return false;
       const d = record.data;
+      // Eski kayıtlarda Haze'in kimliği "pinky" idi; yeni kimliğe taşı.
+      for (const ghost of Array.isArray(d?.ghosts) ? d.ghosts : [])
+        if (ghost?.id === "pinky") ghost.id = "haze";
+      if (d?.cutscene?.ghost?.id === "pinky") d.cutscene.ghost.id = "haze";
       if (
         d?.combo !== undefined &&
         (!Number.isInteger(d.combo) || d.combo < 0 || d.combo > MAX_GHOSTS)
@@ -442,6 +447,7 @@ export class SaveManager extends GameComponent {
   }
   checkpoint() {
     if (
+      !this.game.ghostMode.active &&
       !this.game.challenges.active &&
       this.autoEnabled &&
       this.game.level % 5 === 0 &&
@@ -463,6 +469,7 @@ export class SaveManager extends GameComponent {
       game = this.game;
     loadoutDialog.close();
     game.levels.dialog.close();
+    game.ghostMode.leave();
     game.challenges.leave();
     game.menuMode = "campaign";
     game.arcade.reset();
@@ -553,7 +560,7 @@ export class SaveManager extends GameComponent {
         ? "save.manualHint"
         : this.feedbackKey;
     $("save-feedback").textContent = this.game.i18n.t(
-      this.game.challenges.active ? "challenge.saveNote" : key,
+      this.game.ghostMode.active ? "ghostMode.saveHint" : this.game.challenges.active ? "challenge.saveNote" : key,
       this.feedbackValues,
     );
     $("save-feedback").classList.toggle(

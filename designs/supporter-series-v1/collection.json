@@ -1,0 +1,66 @@
+{
+  "collection": "Natifex Interactive · Supporter Koleksiyonu",
+  "status": "concept-only",
+  "created": "2026-12-08",
+  "generationTool": "built-in imagegen",
+  "constraints": [
+    "Tek yuvarlak ana karakter; kol ve bacak yok.",
+    "Her iki göz ve ağız görünür.",
+    "Şeffaf arka plan.",
+    "Konsept aşaması; dükkân, fiyat veya hesap hakkına bağlanmadı."
+  ],
+  "concepts": [
+    {
+      "id": "sun_sovereign-v1",
+      "title": "Güneş Hükümdarı",
+      "materials": "İşlemeli altın, zümrüt, inci ve bordo kadife",
+      "signature": "Güneş tacı ve altın güneş madalyonu",
+      "image": "sun_sovereign-v1.png",
+      "prompt": "sun_sovereign-v1.prompt.txt"
+    },
+    {
+      "id": "cosmic_oracle-v1",
+      "title": "Kozmik Kâhin",
+      "materials": "Gece mavisi kumaş, gümüş, opal ve yıldız işlemeleri",
+      "signature": "Hilal diademi ve takımyıldızlı katmanlar",
+      "image": "cosmic_oracle-v1.png",
+      "prompt": "cosmic_oracle-v1.prompt.txt"
+    },
+    {
+      "id": "dragon_legacy-v1",
+      "title": "Ejderha Mirası",
+      "materials": "Yeşim pullar, eskitilmiş bronz, bakır ve kehribar",
+      "signature": "Kısa ejderha boynuzlu başlık ve düğüm biçimli toka",
+      "image": "dragon_legacy-v1.png",
+      "prompt": "dragon_legacy-v1.prompt.txt"
+    },
+    {
+      "id": "night_emperor-v1",
+      "title": "Gece İmparatoru",
+      "materials": "Obsidyen, gümüş, ametist ve koyu erik rengi ipek",
+      "signature": "Alçak köşeli taç ve kristal zırh panelleri",
+      "image": "night_emperor-v1.png",
+      "prompt": "night_emperor-v1.prompt.txt"
+    }
+  ],
+  "animationPreview": {
+    "entry": "animations/index.html",
+    "status": "standalone-concept",
+    "states": [
+      "idle",
+      "walk",
+      "jump",
+      "boost",
+      "magnet",
+      "shield",
+      "feast"
+    ],
+    "renderer": "HTML5 Canvas / Vanilla JavaScript",
+    "controls": [
+      "pause",
+      "restart",
+      "speed",
+      "reduced-motion"
+    ]
+  }
+}

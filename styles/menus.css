@@ -223,7 +223,7 @@
   .overlay h2 {
     font-size: 27px;
   }
-  .overlay .hero-pac {
+  .overlay .hero-boy {
     width: 50px;
     height: 50px;
     margin-bottom: 18px;
@@ -262,7 +262,7 @@
   .overlay {
     padding: 14px;
   }
-  .overlay .hero-pac {
+  .overlay .hero-boy {
     width: 32px;
     height: 32px;
     margin-bottom: 10px;
@@ -368,7 +368,7 @@
 .loadout-option small {
   white-space: pre-line;
 }
-.overlay.language-menu .hero-pac {
+.overlay.language-menu .hero-boy {
   width: 46px;
   height: 46px;
   margin-bottom: 16px;
@@ -402,7 +402,7 @@
   .brand {
     letter-spacing: 1px;
   }
-  .overlay.language-menu .hero-pac {
+  .overlay.language-menu .hero-boy {
     width: 26px;
     height: 26px;
     margin-bottom: 8px;

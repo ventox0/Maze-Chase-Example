@@ -36,7 +36,7 @@ export class AssetLoader extends GameComponent {
   }
 
   // Komşu hücreden kalan küçük parçalar baskın alpha bileşeninden ayrılır.
-  isolateShopSprite(image, left, top, width, height) {
+  isolateShopSprite(image, left, top, width, height, preserveBounds = false) {
     const cell = document.createElement("canvas");
     cell.width = width;
     cell.height = height;
@@ -93,6 +93,7 @@ export class AssetLoader extends GameComponent {
     }
     for (let n = 0; n < keep.length; n++) if (!keep[n]) data[n * 4 + 3] = 0;
     c.putImageData(pixels, 0, 0);
+    if (preserveBounds) return cell;
     minX = Math.max(0, minX - 1);
     minY = Math.max(0, minY - 1);
     maxX = Math.min(width - 1, maxX + 1);
@@ -143,7 +144,8 @@ export class AssetLoader extends GameComponent {
             sheet === "suits"
               ? FULL_SUIT_REGIONS[item.index]
               : SHOP_ATLAS_REGIONS[sheet][item.index];
-          this.cosmetics[item.id] = this.isolateShopSprite(image, ...region);
+          // Sabit bölgeler yeni başlıkların kafa bağlantısını korur.
+          this.cosmetics[item.id] = this.isolateShopSprite(image, ...region, item.preserveBounds);
         }
         this.game.shop.assetsReady();
       };

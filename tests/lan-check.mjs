@@ -19,7 +19,7 @@ async function check(name, fn) {
 function world(mode = "coop", count = 2) {
   const w = new LanWorld(mode);
   for (let i = 0; i < count; i++) {
-    const p = w.addPlayer("p" + i, "Pac " + i, i);
+    const p = w.addPlayer("p" + i, "Player " + i, i);
     p.connected = true;
     p.ready = true;
   }

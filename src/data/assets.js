@@ -18,6 +18,7 @@ export const SHOP_ATLAS_SOURCES = {
   ).href,
   heads: new URL("../../assets/shop/head-accessories-v1.png", import.meta.url)
     .href,
+  newHeads: new URL("../../assets/shop/head-accessories-v2.png", import.meta.url).href,
   special: new URL("../../assets/shop/special-outfits-v2.png", import.meta.url)
     .href,
   suits: new URL("../../assets/shop/full-suits-v1.png", import.meta.url).href,

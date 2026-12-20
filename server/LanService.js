@@ -1,8 +1,9 @@
 import { hashPassword, verifyPassword } from "./Password.js";
 import { cookies, sameOrigin } from "./http.js";
 import { createLanMap } from "../src/gameplay/lan-map.js";
+import { GHOSTS } from "../src/data/ghosts.js";
 import { LanLobby } from "./LanLobby.js";
-import { LAN_RECONNECT_MS, lanBalance } from "../src/data/lan-options.js";
+import { LAN_RECONNECT_MS, LAN_MODES, lanBalance } from "../src/data/lan-options.js";
 import { randomBytes } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { networkInterfaces } from "node:os";
@@ -160,8 +161,17 @@ export class LanService {
         .filter((v) => v === 2 || v === 3).length;
       room.world.mapRevision++;
     }
-    if (room.world.state === "lobby")
+    if (room.world.state === "lobby") {
       room.world.balance = lanBalance(room.world.players.size);
+      // Mode votes or host promotion can change who is eligible. Keep reservations unique.
+      const used = new Set();
+      for (const p of room.world.players.values()) {
+        if (!p.connected || !["ghostAi", "ghostPvp"].includes(lobby?.mode) ||
+            (lobby.mode === "ghostPvp" && p.id === room.ownerId) ||
+            (p.preferredGhost && used.has(p.preferredGhost))) p.preferredGhost = null;
+        if (p.preferredGhost) used.add(p.preferredGhost);
+      }
+    }
     return {
       ...room.world.snapshot(),
       revision: (room.revision = (room.revision || 0) + 1),
@@ -322,7 +332,7 @@ export class LanService {
         let room;
         if (url.pathname.endsWith("/create")) {
           if (this.rooms.size >= 20) throw fail(429, "serverFull");
-          if (!["coop", "race"].includes(data.mode))
+          if (!LAN_MODES.includes(data.mode))
             throw fail(400, "badRequest");
           let code;
           do {
@@ -461,6 +471,7 @@ export class LanService {
           member.disconnectedAt = Date.now();
           if (player) {
             player.connected = false;
+            player.preferredGhost = null;
             player.ready = false;
             player.entity.moving = false;
           }
@@ -531,9 +542,28 @@ export class LanService {
         if (!Object.hasOwn({ up: 1, down: 1, left: 1, right: 1 }, data.dir))
           throw fail(400, "badRequest");
         world.direction(player, data.dir);
+      } else if (data.type === "ghostSwitch") {
+        if (!world.hunt.switchTo(player, data.ghostId)) throw fail(409, "ghostUnavailable");
       } else if (data.type === "ability") {
         if (!["q", "e"].includes(data.slot)) throw fail(400, "badRequest");
         world.useAbility(player, data.slot);
+      } else if (data.type === "ghostPreference") {
+        if (!lobby) throw fail(409, "alreadyStarted");
+        const choice = room.lobby.resolve([...world.players.values()], room.ownerId);
+        if (!['ghostAi', 'ghostPvp'].includes(choice.mode) ||
+            (choice.mode === 'ghostPvp' && owner) ||
+            !(data.ghostId === null || GHOSTS.some(g => g.id === data.ghostId)))
+          throw fail(400, "badRequest");
+        if (data.ghostId && [...world.players.values()].some(p =>
+          p.id !== player.id && p.connected && p.preferredGhost === data.ghostId &&
+          !(choice.mode === 'ghostPvp' && p.id === room.ownerId)))
+          throw fail(409, "ghostUnavailable");
+        const reservations = [...world.players.values()].filter(p =>
+          p.id !== player.id && p.connected && p.preferredGhost &&
+          !(choice.mode === "ghostPvp" && p.id === room.ownerId));
+        if (data.ghostId && reservations.length >= 3) throw fail(409, "ghostRosterFull");
+        player.preferredGhost = data.ghostId;
+        player.ready = false;
       } else if (data.type === "ready") {
         if (!lobby) throw fail(409, "alreadyStarted");
         player.ready = !player.ready;
@@ -541,6 +571,11 @@ export class LanService {
         if (!lobby || !validLoadout(data.loadout))
           throw fail(400, "badRequest");
         player.loadout = { ...data.loadout };
+        player.ready = false;
+      } else if (data.type === "color") {
+        if (!lobby) throw fail(409, "alreadyStarted");
+        if (typeof data.colorId !== "string") throw fail(400, "badRequest");
+        if (!world.setColor(player, data.colorId)) throw fail(409, "colorTaken");
         player.ready = false;
       } else if (data.type === "vote") {
         if (!lobby) throw fail(409, "alreadyStarted");
@@ -565,7 +600,7 @@ export class LanService {
         const choice = room.lobby.resolve(players, room.ownerId);
         world.mode = choice.mode;
         world.mapChoice = choice.map;
-        world.start();
+        world.start(room.ownerId);
       } else if (data.type === "next") {
         if (!owner) throw fail(403, "hostOnly");
         if (world.state !== "roundComplete") throw fail(409, "badRequest");

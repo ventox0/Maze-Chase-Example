@@ -24,7 +24,7 @@ export class LanPrediction {
     const player = state.players.find((p) => p.id === id);
     const previous = this.base;
     if (previous && (previous.state.matchId !== state.matchId ||
-        previous.state.level !== state.level || previous.player.lives !== player?.lives))
+        previous.state.level !== state.level || previous.player.lives !== player?.lives || previous.player.controlledGhost !== player?.controlledGhost))
       this.reset();
     if (state.state !== "playing" || !player?.connected || player.lives <= 0 ||
         player.respawning || player.jumping || !player.motion) {

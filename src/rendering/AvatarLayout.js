@@ -21,21 +21,23 @@ export function avatarLayout(
     width: bodyWidth * scale,
     height: bodyHeight * scale,
   };
-  const [cx, cy, radius] =
+  const [cx, cy, radius, verticalRadius = radius] =
     BODY_HEAD_ANCHORS[outfit || "normal"] || BODY_HEAD_ANCHORS.normal;
   const face = {
     x: body.x + body.width * cx,
     y: body.y + body.height * cy,
     radius: body.width * radius,
+    radiusY: body.width * verticalRadius,
   };
   const mount = HEAD_MOUNTS[head];
   if (!mount || !hatWidth || !hatHeight) return { body, hat: null, face };
   const hatScale = face.radius / (hatWidth * mount[2]);
+  const hatScaleY = face.radiusY / (hatWidth * mount[2]);
   const hat = {
     x: face.x - hatWidth * mount[0] * hatScale,
-    y: face.y - hatHeight * mount[1] * hatScale,
+    y: face.y - hatHeight * mount[1] * hatScaleY,
     width: hatWidth * hatScale,
-    height: hatHeight * hatScale,
+    height: hatHeight * hatScaleY,
   };
   const left = Math.min(body.x, hat.x),
     top = Math.min(body.y, hat.y);
@@ -61,6 +63,7 @@ export function avatarLayout(
       x: face.x * fit + dx,
       y: face.y * fit + dy,
       radius: face.radius * fit,
+      radiusY: face.radiusY * fit,
     },
   };
 }

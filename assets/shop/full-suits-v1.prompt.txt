@@ -8,4 +8,4 @@ Row 1 left to right: Pharaoh robe with striped Egyptian headdress; Samurai red-b
 Row 2: colorful clown ruff and red nose; yellow Hazmat suit and respirator; bronze Gladiator helmet/armor; black pinstripe Mafia suit and fedora; black Ninja wrap with small sheathed sword; brown Steampunk coat and brass goggles.
 Row 3: blue Police uniform and cap; teal Doctor scrubs/cap/mask/stethoscope; orange Construction vest and yellow hard hat; black-white striped Prisoner outfit; black Skeleton costume with skull face; red Santa coat/hat/beard.
 Row 4: burgundy Pirate captain with tricorn; colorful Sari dress draped around ball; red-gold Matador suit with short black hair; green Forest elf hood/leaf armor with pointed decorative ears; dark Cyberpunk shell with cyan-magenta neon and cyan eyes; orange Buddhist monk robe with beads.
-This is a faithful costume atlas edit for a Pac-Man-style game, not a character lineup with human torsos. Absolutely no arms or legs on ANY of the 24 sprites.
+This is a faithful costume atlas edit for a maze-chase arcade game, not a character lineup with human torsos. Absolutely no arms or legs on ANY of the 24 sprites.

@@ -1048,7 +1048,7 @@ const { fileURLToPath } = require("node:url");
     });
     t.set("time", 2);
     assert.equal(t.chooseGhostDirection(ghostAt("blaze", 6, 1)), "left");
-    assert.equal(t.chooseGhostDirection(ghostAt("pinky", 6, 1)), "right");
+    assert.equal(t.chooseGhostDirection(ghostAt("haze", 6, 1)), "right");
     assert.equal(t.chooseGhostDirection(ghostAt("glitch", 6, 1)), "right");
   });
   check("turuncu yakında uzaklaşır, sarı güç yemine yönelir", () => {
@@ -1563,7 +1563,7 @@ const { fileURLToPath } = require("node:url");
     t.startGame();
     const s = t.get(),
       a = ghostAt("blaze", s.player.col, s.player.row),
-      b = ghostAt("pinky", s.player.col, s.player.row);
+      b = ghostAt("haze", s.player.col, s.player.row);
     s.ghosts.splice(0, s.ghosts.length, a, b);
     t.set("power", 10);
     t.checkCollisions();
@@ -1574,7 +1574,7 @@ const { fileURLToPath } = require("node:url");
     t.finishCutscene();
     t.checkCollisions();
     assert.equal(t.get().score, 400);
-    assert.equal(t.get().cutscene.ghost.id, "pinky");
+    assert.equal(t.get().cutscene.ghost.id, "haze");
   });
   check(
     "normal temas ara sahne başlatmaz; restart ve bölüm geçişi sahneyi temizler",
@@ -2403,17 +2403,17 @@ const { fileURLToPath } = require("node:url");
     shop.category = "outfit";
   }
   check(
-    "dükkânda 44 kostüm + 20 başlık, 28 tam giysi ve iki özgün özel model",
+    "dükkânda 44 kostüm + 35 başlık, 28 tam giysi ve iki özgün özel model",
     () => {
-      assert.equal(catalog.length, 64);
-      assert.equal(new Set(catalog.map((item) => item.id)).size, 64);
+      assert.equal(catalog.length, 79);
+      assert.equal(new Set(catalog.map((item) => item.id)).size, 79);
       assert.equal(
         catalog.filter((item) => item.category === "outfit").length,
         44,
       );
       assert.equal(
         catalog.filter((item) => item.category === "head").length,
-        20,
+        35,
       );
       assert.equal(
         catalog
@@ -2690,7 +2690,7 @@ const { fileURLToPath } = require("node:url");
       shop.equip("baseball_cap");
       shop.open();
       shop.chooseCategory("head");
-      assert.equal(shop.visibleItems().length, 20);
+      assert.equal(shop.visibleItems().length, 35);
       shop.close();
       game.customization.open();
       game.customization.chooseCategory("all");
@@ -2771,7 +2771,7 @@ const { fileURLToPath } = require("node:url");
   );
   console.log(
     count +
-      " verified checks passed (wallet + 64-item shop + wardrobe + all regressions).",
+      " verified checks passed (wallet + 79-item shop + wardrobe + all regressions).",
   );
   check("eski biçimdeki kayıt kimliği de uzun puan geçmişinde korunur", () => {
     freshShop();

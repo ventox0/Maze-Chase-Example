@@ -3,6 +3,8 @@ import {
   lanBalance,
   normalizeAppearance,
 } from "../src/data/lan-options.js";
+import { LanGhostMode } from "./LanGhostMode.js";
+import { BOY_COLORS, boyColor, freeBoyColor } from "../src/data/boy-colors.js";
 import { randomUUID } from "node:crypto";
 import { randomPowerSeed } from "../src/gameplay/power-pellets.js";
 import { MovementSystem } from "../src/gameplay/MovementSystem.js";
@@ -30,7 +32,7 @@ import {
   BOOST_MULTIPLIER,
 } from "../src/data/abilities.js";
 
-export const PLAYER_COLORS = ["#ffe15b", "#53dbed", "#f3a0da", "#91eb89"];
+export const PLAYER_COLORS = BOY_COLORS.map((c) => c.hex);
 export function validLoadout(value) {
   return (
     value &&
@@ -88,17 +90,21 @@ export class LanWorld {
     this.effects = { burst() {} };
     this.movement = new MovementSystem(this);
     this.ghosts = new GhostManager(this);
+    this.hunt = new LanGhostMode(this);
     this.pellets = this.maze.grid
       .flat()
       .filter((cell) => cell === 2 || cell === 3).length;
   }
   addPlayer(id, name, slot, loadout = { q: "jump", e: "magnet" }) {
+    const boy = freeBoyColor(slot, [...this.players.values()].map((q) => q.colorId));
     const p = {
       id,
       name,
       slot,
-      color: PLAYER_COLORS[slot],
+      colorId: boy.id,
+      color: boy.hex,
       ready: false,
+      preferredGhost: null,
       connected: false,
       loadout: { ...loadout },
       score: 0,
@@ -122,13 +128,24 @@ export class LanWorld {
     this.players.set(id, p);
     return p;
   }
+  // Lobide renk seçimi; renk odadaki başka bir oyuncudaysa false döner.
+  setColor(p, colorId) {
+    const boy = BOY_COLORS.find((c) => c.id === colorId);
+    if (!boy) return false;
+    if ([...this.players.values()].some((q) => q !== p && q.colorId === boy.id))
+      return false;
+    p.colorId = boy.id;
+    p.color = boy.hex;
+    return true;
+  }
   emptyStats() {
     return { pellets: 0, powerPellets: 0, ghosts: 0, deaths: 0, abilities: 0 };
   }
   setAppearance(p, value) {
     p.appearance = normalizeAppearance(value);
   }
-  start() {
+  start(ownerId) {
+    this.hunt.prepare(ownerId);
     this.matchId = randomUUID();
     this.matchStartedAt = Date.now();
     this.level = 1;
@@ -183,6 +200,7 @@ export class LanWorld {
       wallPlan: null,
       wallHop: null,
     }));
+    if (this.hunt.active) this.hunt.load();
     this.state = "countdown";
     this.stateTime = 0;
     this.mapRevision++;
@@ -218,6 +236,7 @@ export class LanWorld {
   }
   direction(p, dir) {
     if (!Object.hasOwn(DIRS, dir)) return;
+    if (this.hunt.active && p.huntRole === "ghost") { this.hunt.direction(p, dir); return; }
     p.entity.next = dir;
     if (
       this.state === "playing" &&
@@ -228,7 +247,10 @@ export class LanWorld {
       this.movement.reverse(p.entity);
   }
   useAbility(p, slot) {
+    if (this.hunt.active && p.huntRole === "ghost")
+      return slot === "q" && p.connected && this.hunt.useSkill(p);
     if (
+      (this.hunt.active && p.huntRole === "ghost") ||
       this.state !== "playing" ||
       !p.connected ||
       p.lives <= 0 ||
@@ -325,11 +347,12 @@ export class LanWorld {
       for (const g of this.ghosts.entities) {
         g.wallPlan = null;
         g.wallHop = null;
-        if (this.gameTime >= g.releaseAt) this.movement.reverse(g);
+        if (this.gameTime >= g.releaseAt) { this.movement.reverse(g); g.next = g.dir; }
       }
       this.event("power", p);
     }
     if (this.pellets === 0) {
+      if (this.hunt.active) { this.hunt.finish(false); return; }
       this.maze.phase = "bonus";
       this.ghosts.entities = [];
       this.powerUntil = 0;
@@ -342,7 +365,7 @@ export class LanWorld {
     return (
       (4.65 + Math.min(this.level - 1, 8) * 0.12) * TILE *
       (this.gameTime < p.abilities.boostUntil ? BOOST_MULTIPLIER : 1) *
-      (this.ghosts.playerSlowed() ? 0.8 : 1)
+      this.ghosts.playerSpeedMultiplier()
     );
   }
   updatePlayer(p, dt) {
@@ -365,11 +388,12 @@ export class LanWorld {
       }
     } else {
       this.collect(p, p.entity.col, p.entity.row);
-      const speed = this.playerSpeed(p);
+      const speed = this.playerSpeed(p) * (p.bot ? 0.8 : 1);
       this.movement.move(
         p.entity,
         speed * dt,
         () => {
+          if (p.bot) return this.hunt.brain.choose();
           if (a.pendingJumpUntil > this.gameTime && this.jump(p)) return null;
           if (this.movement.canGo(p.entity, p.entity.next))
             p.entity.dir = p.entity.next;
@@ -431,7 +455,9 @@ export class LanWorld {
       this.movement.move(
         ghost,
         this.ghosts.ghostSpeed(ghost) * this.balance.ghostSpeed * dt,
-        this.ghosts.chooseGhostDirection,
+        this.hunt.active && this.hunt.controller(ghost)
+          ? () => this.hunt.choose(ghost)
+          : this.ghosts.chooseGhostDirection,
       );
     }
   }
@@ -463,6 +489,7 @@ export class LanWorld {
           this.gameTime >= p.abilities.shieldUntil
         ) {
           p.lives--;
+          if (this.hunt.active) this.hunt.catch(ghost);
           p.stats.deaths++;
           this.event("hurt", p);
           this.respawn(p);
@@ -472,6 +499,7 @@ export class LanWorld {
     }
   }
   settleRewards() {
+    if (this.hunt.active && this.state !== "finished") return;
     for (const p of this.players.values()) {
       // İş birliğinde HUD takım toplamını gösterir; herkes bu toplamın payını alır.
       // Yarışta HUD kişisel skoru gösterir. Kümülatif makbuz çift ödemeyi önler.
@@ -502,6 +530,7 @@ export class LanWorld {
     this.event("finished", null, { reason });
   }
   update(dt) {
+    if (this.hunt.active) { this.hunt.update(dt); return; }
     if (
       this.state === "playing" &&
       this.players.size &&
@@ -541,6 +570,7 @@ export class LanWorld {
   snapshot() {
     return {
       mode: this.mode,
+      hunt: this.hunt.snapshot(),
       matchId: this.matchId,
       mapChoice: this.mapChoice,
       mapStyleLevel:
@@ -563,10 +593,16 @@ export class LanWorld {
       winners: this.winners,
       reason: this.reason,
       events: this.events,
-      players: [...this.players.values()].map((p) => ({
+      players: [...this.players.values(), ...(this.hunt.active && this.state !== "lobby" && !this.players.has(this.hunt.hero()?.id) ? [this.hunt.hero()] : [])].map((p) => ({
+        bot: !!p.bot,
+        preferredGhost: p.connected ? p.preferredGhost : null,
+        huntRole: this.hunt.active ? p.huntRole : null,
+        controlledGhost: this.hunt.active ? p.controlledGhost : null,
+        switchRemaining: Math.max(0, (p.switchReadyAt || 0) - this.gameTime),
         id: p.id,
         name: p.name,
         color: p.color,
+        colorId: p.colorId || boyColor(null).id,
         slot: p.slot,
         ready: p.ready,
         connected: p.connected,
@@ -585,7 +621,7 @@ export class LanWorld {
           next: p.entity.next,
           speed: this.playerSpeed(p),
         },
-        ...this.position(p),
+        ...(this.hunt.active && p.huntRole === "ghost" ? this.hunt.position(p) : this.position(p)),
         respawning: this.gameTime < p.respawnUntil,
         invulnerable: this.gameTime < p.invulnerableUntil,
         skin:
@@ -619,8 +655,12 @@ export class LanWorld {
             ),
           ]),
         ),
+        ...(this.hunt.active && p.huntRole === "ghost" ? this.hunt.view(p) : {}),
       })),
       ghosts: this.ghosts.entities.map((g) => ({
+        controllerId: this.hunt.active ? this.hunt.controller(g)?.id || null : null,
+        skillCooldown: Math.max(0, (g.manualReadyAt || 0) - this.gameTime),
+        skillActive: this.gameTime < (g.manualUntil || 0) || !!g.wallHop,
         id: g.id,
         index: g.index,
         color: g.color,
@@ -629,6 +669,7 @@ export class LanWorld {
         frightened: this.ghosts.ghostFrightened(g),
         respawning: this.gameTime < g.releaseAt,
         wallHop: !!g.wallHop,
+        hopProgress: g.wallHop ? Math.min(1, g.wallHop.elapsed / 0.5) : 0,
         skillsEnabled: this.ghosts.ghostSkillsEnabled(g),
         skillPhase: this.ghosts.ghostCycle(g, g.id === "moss" ? 8 : 9),
         sprinting: this.ghosts.sprinting(g),

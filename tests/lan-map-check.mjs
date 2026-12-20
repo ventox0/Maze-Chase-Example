@@ -13,7 +13,7 @@ import { LanWorld } from "../server/LanWorld.js";
 function world(level = 1) {
   const w = new LanWorld("coop");
   for (let slot = 0; slot < 4; slot++) {
-    const p = w.addPlayer("p" + slot, "Pac " + slot, slot);
+    const p = w.addPlayer("p" + slot, "Player " + slot, slot);
     p.connected = true;
   }
   w.level = level;
@@ -81,7 +81,7 @@ console.log(
 );
 assert.deepEqual(
   lanGhosts(1).map((g) => g.id),
-  ["blaze", "pinky", "glitch", "cinder", "rush", "moss"],
+  ["blaze", "haze", "glitch", "cinder", "rush", "moss"],
 );
 assert.ok(lanGhosts(5).some((g) => g.id === "dozer"));
 assert.ok(lanGhosts(6).some((g) => g.id === "shade"));

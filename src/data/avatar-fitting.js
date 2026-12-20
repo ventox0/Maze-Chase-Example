@@ -1,7 +1,10 @@
+import { NEW_HEAD_MOUNTS } from "./newHeads.js";
+
+// Kafa elipsi: isteğe bağlı dördüncü değer dikey yarıçap / genişlik.
 // Kafa dairesi: [merkez X / görsel genişliği, merkez Y / yükseklik, yarıçap / genişlik].
 // Omuz, pelerin ve şapka süsleri görüntünün merkezini değiştirebildiğinden ayrı ölçülür.
 export const BODY_HEAD_ANCHORS = {
-  normal: [0.525, 0.54, 0.442],
+  normal: [0.49, 0.54, 0.405, 0.442],
   royal_cloak: [0.53, 0.37, 0.34],
   plate_armor: [0.49, 0.34, 0.36],
   sports_singlet: [0.5, 0.4, 0.46],
@@ -29,6 +32,7 @@ const mount = (x, y, radius, width, height) => [
   radius / width,
 ];
 export const HEAD_MOUNTS = {
+  ...NEW_HEAD_MOUNTS,
   punk_mohawk: mount(139, 208, 98, 249, 219),
   wizard_hat: mount(151, 231, 104, 286, 205),
   baseball_cap: mount(129, 195, 108, 253, 155),

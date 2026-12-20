@@ -56,6 +56,7 @@ export class CanvasRenderer extends GameComponent {
       game.ghosts.ghostCycle(ghost, ghost.id === "moss" ? 8 : 9),
       game.ghosts.sprinting(ghost),
       ghost.wallPlan || ghost.wallHop,
+      game.settings.reduced,
     );
   }
   drawGhost(ghost) {
@@ -68,6 +69,17 @@ export class CanvasRenderer extends GameComponent {
       game.powerUntil - game.gameTime < 3 &&
       Math.floor(game.gameTime * 5) % 2 === 0;
     this.drawGhostEffects(ghost);
+    if (game.ghostMode?.controls(ghost)) {
+      const p = game.movement.position(ghost);
+      ctx.save();
+      ctx.strokeStyle = ghost.color;
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 5, TILE * 0.62, TILE * 0.52, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#f4f0ff"; ctx.beginPath();
+      ctx.moveTo(p.x - 3, p.y - 17); ctx.lineTo(p.x + 3, p.y - 17); ctx.lineTo(p.x, p.y - 13); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
     drawGhost(
       ctx,
       ghost,
@@ -77,6 +89,9 @@ export class CanvasRenderer extends GameComponent {
       frightened,
       blink,
       game.gameTime < ghost.releaseAt,
+      { reduced: game.settings.reduced, sprinting: game.ghosts.sprinting(ghost),
+        active: game.ghosts.ghostSkillsEnabled(ghost) && game.gameTime < (ghost.manualUntil || 0),
+        hopping: !!ghost.wallHop, progress: (ghost.wallHop?.elapsed || 0) / 0.5 },
     );
   }
 

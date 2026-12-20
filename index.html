@@ -108,7 +108,7 @@
               ><output id="high-score" class="stat-value">00000</output>
             </div>
             <div class="stat">
-              <span class="stat-label" data-i18n="livesLabel">KALAN CAN</span>
+              <span id="lives-label" class="stat-label" data-i18n="livesLabel">KALAN CAN</span>
               <div id="lives" class="lives" role="img" aria-label="3 can">
                 <i class="life"></i><i class="life"></i><i class="life"></i>
               </div>
@@ -148,6 +148,7 @@
             ><span id="challenge-hud-progress"></span
             ><strong id="challenge-hud-timer"></strong>
           </div>
+          <div id="ghost-quick-switch" class="ghost-quick-switch" hidden></div>
           <div class="encounter-bar">
             <span id="ghost-level-summary"></span><span id="map-label"></span
             ><span id="slow-notice" hidden role="status"></span>
@@ -224,7 +225,7 @@
               aria-describedby="overlay-description"
             >
               <img
-                class="hero-pac with-sprite"
+                class="hero-boy with-sprite"
                 data-sprite="normal"
                 alt=""
                 aria-hidden="true"
@@ -283,6 +284,20 @@
                 >
                   Challenge
                 </button>
+                <button type="button" data-mode="ghost" aria-pressed="false" data-i18n="ghostMode.title">Hayalet ol</button>
+              </div>
+              <div id="solo-ghost-choice" class="solo-ghost-choice" role="group" data-i18n-aria="ghostMode.chooseGhost" hidden>
+                <p data-i18n="ghostMode.chooseGhost">Başlangıç hayaletini seç</p>
+                <div class="solo-ghost-options">
+                  <button type="button" data-start-ghost="blaze" aria-pressed="true"><i class="solo-ghost-sprite solo-ghost-blaze" aria-hidden="true"></i><strong>Blaze</strong><small data-i18n="ghostMode.skillShort.blaze">Depar</small></button>
+                  <button type="button" data-start-ghost="haze" aria-pressed="false"><i class="solo-ghost-sprite solo-ghost-haze" aria-hidden="true"></i><strong>Haze</strong><small data-i18n="ghostMode.skillShort.haze">Yavaşlatma</small></button>
+                  <button type="button" data-start-ghost="glitch" aria-pressed="false"><i class="solo-ghost-sprite solo-ghost-glitch" aria-hidden="true"></i><strong>Glitch</strong><small data-i18n="ghostMode.skillShort.glitch">Duvar geçişi</small></button>
+                  <button type="button" data-start-ghost="cinder" aria-pressed="false"><i class="solo-ghost-sprite solo-ghost-cinder" aria-hidden="true"></i><strong>Cinder</strong><small data-i18n="ghostMode.skillShort.cinder">Atılma</small></button>
+                  <button type="button" data-start-ghost="rush" aria-pressed="false"><i class="solo-ghost-sprite solo-ghost-rush" aria-hidden="true"></i><strong>Rush</strong><small data-i18n="ghostMode.skillShort.rush">Süper depar</small></button>
+                  <button type="button" data-start-ghost="moss" aria-pressed="false"><i class="solo-ghost-sprite solo-ghost-moss" aria-hidden="true"></i><strong>Moss</strong><small data-i18n="ghostMode.skillShort.moss">Geniş alan</small></button>
+                  <button type="button" data-start-ghost="dozer" aria-pressed="false"><i class="solo-ghost-sprite solo-ghost-dozer" aria-hidden="true"></i><strong>Dozer</strong><small data-i18n="ghostMode.skillShort.dozer">Sarsıntı alanı</small></button>
+                  <button type="button" data-start-ghost="shade" aria-pressed="false"><i class="solo-ghost-sprite solo-ghost-shade" aria-hidden="true"></i><strong>Shade</strong><small data-i18n="ghostMode.skillShort.shade">Gölge geçişi</small></button>
+                </div>
               </div>
               <button id="main-action" class="primary">
                 <span>Yetenek seç</span><span aria-hidden="true">→</span>
@@ -318,6 +333,7 @@
                   Ana menü
                 </button>
               </div>
+              <button id="ghost-return-menu" class="icon-button resume-game" type="button" data-i18n="ghostMode.menu" hidden>Ana menü</button>
               <p id="overlay-hint" class="hint">veya Enter tuşuna bas</p>
             </div>
           </div>
@@ -437,7 +453,19 @@
           ></p>
         </section>
         <aside class="sidebar">
-          <section class="card">
+          <section id="ghost-mode-panel" class="card ghost-mode-panel" hidden>
+            <h2 class="card-title"><b data-i18n="ghostMode.panelTitle">HAYALET KONTROLÜ</b><span>01</span></h2>
+            <p class="ghost-control-help" data-i18n="ghostMode.controls">WASD / ok tuşları ile hareket et. 1–2–3 veya aşağıdaki düğmelerle hayalet değiştir.</p>
+            <div class="ghost-controlled"><span data-i18n="ghostMode.current">KONTROLÜNDE</span><strong id="ghost-controlled-name"></strong></div>
+            <div id="ghost-control-list" class="ghost-control-list"></div>
+            <button type="button" id="ghost-skill-button" class="ghost-skill-button"></button>
+            <p id="ghost-switch-status" class="ghost-switch-status" role="status" aria-live="polite"></p>
+            <div class="ghost-switch-track"><i id="ghost-switch-meter"></i></div>
+            <p class="ghost-control-help" data-i18n="ghostMode.switchHelp">Geçişten sonra 3 sn bekle. Bıraktığın hayalet yapay zekâsıyla devam eder.</p>
+            <p id="ghost-target-status" class="ghost-target-status"></p>
+            <p id="ghost-ai-score" class="ghost-control-help"></p>
+          </section>
+          <section class="card" id="normal-controls">
             <h2 class="card-title">
               <b data-i18n="how">NASIL OYNANIR</b> <span>01</span>
             </h2>
@@ -508,7 +536,7 @@
               3 canın varsa +500 puan, daha azsa +1 can kazan.
             </div>
           </section>
-          <section class="card enemies ghost-card">
+          <section class="card enemies ghost-card" id="normal-ghost-card">
             <h2 class="card-title">
               <b data-i18n="ghostCurrent">BU BÖLÜMDEKİ HAYALETLER</b
               ><span>02</span>

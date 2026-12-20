@@ -4,6 +4,10 @@ HTML5 Canvas ve Vanilla JavaScript ile yazılmış, Türkçe/İngilizce destekli
 
 Son sürümde ayrı **Özelleştirme** gardırobu, 24 yeni tam giysi ve güncellenen fiyatlar bulunur. Ayrıntılar: [Güncelleme notları](./CHANGELOG.md). Oyun içindeki **Neler değişti?** bölümünden de okunabilir.
 
+## Hazırlanan güncelleme: yeni başlıklar
+
+Başlık koleksiyonuna 15 yeni ürün eklenmiştir: başlık sayısı 35, toplam katalog 79 üründür. Puan dükkânından satın alınır ve Özelleştirmede uyumlu giysilerle birleştirilir. Yeni ürünler ve kafa bağlantıları `src/data/newHeads.js`, şeffaf görsel ve üretim istemi `assets/shop/head-accessories-v2.*` dosyalarındadır.
+
 ## Çalıştırma
 
 Node.js 20 veya üstü ile, bu klasörde:
@@ -39,7 +43,7 @@ Sunucu `0.0.0.0:8765` üzerinde açılır; terminal yerel IPv4 katılım adresle
 - Yarış haritaları yatay ve dikey simetriktir: başlangıç çevresindeki yem fırsatları ve merkeze yol uzaklığı eşittir. Dört güç yemi simetrik dörtlü, beşinci güç yemi ortak merkez alanında rastgele olarak, her maç farklı konumlarda yerleşir; hayalet çıkışları karşılıklı çiftler halindedir. İş birliği haritaları serbest prosedürel üretimi kullanır.
 - **Ping** ve bağlantı kalitesi maç alanının üstünde gösterilir. 120 ms üzeri orta, 250 ms üzeri veya 1,2 saniyeden eski veri yüksek gecikme olarak işaretlenir. Bağlantı kaybında harita son alınan konumları gösterir; yeniden bağlanma şeridinde 30 saniyelik oturum süresi ve **Şimdi yeniden dene** düğmesi görünür. Altı saniye snapshot gelmeyen sessiz bağlantı da yeniden açılır. Dönüşte oyuncu kimliği, skor ve canlar korunur.
 - **Yakın görünüm** düğmesi haritayı iki kat büyütür ve karakterini takip eder; **Haritanın tamamı** bütün alanı gösterir. Dar ekranlarda yakın görünüm varsayılandır.
-- İki LAN modu da **41×35 hücrelik büyük haritada** oynanır; tek oyunculu 21×23 harita korunur. Her LAN bölümünde **6 farklı hayalet** bulunur. İlk kadro Blaze, Pinky, Glitch, Cinder, Rush ve Moss’tur; ilerleyen bölümlerde Dozer ve Shade uzman kadrosuna girer. Dört oyuncu sahanın dört tarafında, hayaletler merkez odasında doğar.
+- İki LAN modu da **41×35 hücrelik büyük haritada** oynanır; tek oyunculu 21×23 harita korunur. Her LAN bölümünde **6 farklı hayalet** bulunur. İlk kadro Blaze, Haze, Glitch, Cinder, Rush ve Moss’tur; ilerleyen bölümlerde Dozer ve Shade uzman kadrosuna girer. Dört oyuncu sahanın dört tarafında, hayaletler merkez odasında doğar.
 - İş birliğinde bölüm sonundaki takım toplamının **%50’si her oyuncunun normal dükkân bakiyesine** aktarılır; oyuncu sayısına bölünmez. Puan yarışında maç sonundaki kişisel skorun %50’si ödenir. Yeni bölüm ve maç sonu yalnızca ödenmemiş farkı ekler; yenileme/geri bağlanma aynı ödülü tekrar vermez. Hesapla oynarken ödül sunucudaki cüzdana kaydedilir ve başka cihazda aynı hesapla açılır; misafir bakiyesi aynı tarayıcı ve site adresindeki normal dükkândadır. Depolama hatası olursa ödül yazılmaz; ekrandaki **Tekrar dene** ile yeniden alınabilir.
 - Canları biten oyuncu haritayı karartmadan takımını izler. **İzlenen oyuncu** listesinden yaşayan, bağlı bir arkadaş seçilebilir; yakın kamera seçilen kişiyi takip eder.
 - Güç yemi bütün oyuncular için 10 saniyelik korku modu başlatır. Her oyuncunun yetenekleri ve beklemeleri ayrıdır. Zıplama, mıknatıs, boost ve hasar görmezlik desteklenir. LAN'da hayalet yeme geri bildirimi diğer oyuncuların oyununu durdurmaz.
@@ -57,6 +61,18 @@ Bağlanamıyorsanız aynı ağda olduğunuzu, doğru IPv4 adresi/portu ve işlet
 Bölüm başında kısa bir giriş gösterilir. **Atla / Enter** ile atlanabilir; giriş boyunca dünya, hayaletler ve güç süreleri ilerlemez. Ayarlar veya dükkân açıkken süreler durur. Sistem azaltılmış hareket istiyorsa bu tercih otomatik uygulanır.
 
 Aynı güç döneminde yakalanan hayaletler kombo göstergesinde sayılır. Her hayalet hâlâ **+200** puandır; gösterilen toplam puan çarpan değildir. Yeni güç yemi, güç süresinin bitişi, can kaybı veya yeni bölüm seriyi sıfırlar. Kombo bilgisi yeni kayıtlarda korunur; eski kayıtlar açılmaya devam eder.
+
+## Hayalet ol · Yapay zekâya karşı
+
+Ana menüden **Hayalet ol → Hayalet olarak başla** yolunu seç. Sekiz hayaletten başlangıç karakterini seçebilirsin; varsayılan Blaze’dir. Maçta seçtiğin hayalet ve iki varsayılan hayalet yer alır (toplam üç). Yellow Boy yem toplayan ve tehlikeden kaçan bir yapay zekâ kullanır. Güç yemleriyle hayaletleri avlayabilir.
+
+- Sağdaki **Hayalet kontrolü** panelinden ya da **1 / 2 / 3** tuşlarıyla hayalet seç. Seçili hayalet **WASD / ok tuşları** ve dokunmatik yön kontrolleriyle hareket eder; bir sonraki dönüş tamponlanır, duvarda durur.
+- **Q** veya yetenek düğmesiyle Blaze 2 saniye depar atar (10 sn bekleme), Haze 3 saniye yakındaki Yellow Boy’u yavaşlatır (12 sn), Glitch yönündeki tek duvarı aşar (12 sn; duvarın ardı açık olmalı). Yellow Boy güçlüyken yetenek kullanılamaz. Bekleme her hayalete özeldir ve geçişte sıfırlanmaz.
+- Her başarılı değişimden sonra ortak **3 saniyelik bekleme** başlar. Aynı hayaleti tekrar seçmek veya geçersiz seçim yapmak beklemeyi yenilemez. Bırakılan hayalet konumu ve AI zamanları korunarak kendi normal davranışına döner.
+- Yenilen hayalet merkezde **3 saniye** bekler; bu sırada hareket ettirilemez veya yeni kontrol hedefi olarak seçilemez. Seçili hayalet yenildiyse seçimin korunur; bekleme bittikten sonra onu yönetmeye devam edebilir veya geçiş hakkın varsa başka hayalete geçebilirsin.
+- Yellow Boy’un **üç canını** almak maçı kazandırır; bütün yemleri toplaması maçı kaybettirir. Her yakalama maç skoruna +200 yazar. Yellow Boy’un topladığı puan sağ panelde ayrı gösterilir. Maç bittiğinde haritada kalan küçük yemler 10, güç yemleri 50 puan sayılarak skoruna ve dükkân bakiyene bir kez eklenir. Kampanya görevleri bu modda ilerlemez.
+- Space ile duraklatma, açık menüler ve bölüm girişi bütün oyun süreleriyle birlikte geçiş beklemesini de dondurur. Bu mod bölüm kayıtlarını kullanmaz; **Ana menü** maçı bırakır, bölüm ve Challenge kayıtlarını korur.
+- Dar ekranlarda hızlı seçim düğmeleri labirentin üzerinde görünür. Türkçe/İngilizce arayüz desteklenir. Bu sürümde Yellow Boy’u ikinci kişinin yönettiği yerel karşılaşma henüz yer almaz.
 
 ## Challenge modu
 
@@ -190,3 +206,18 @@ aktif görünümü korur. Tam giysiler başlıkla birlikte takılmaz; uyumsuz pa
 Dükkân ve Özelleştirme arasında geçiş oyunu duraklatılmış tutar. Multiplayer gardırop
 bağlantısı doğrudan `index.html#customization` ekranını açar. Kayıt, mevcut cüzdandaki
 `equipped` alanını kullanır; koleksiyon, satın alma geçmişi ve bakiye korunur.
+
+### LAN · Hayalet avı
+
+`npm run lan` ile sunucuyu açın. Aynı ağdaki cihazlar terminalde yazan `http://<yerel-IP>:8770/lan.html` adresinden aynı odaya katılır (port `PORT` ile değişebilir). En az iki oyuncu hazır olduktan sonra oda sahibi başlatır.
+
+- **Oyuncuya karşı:** Oda sahibi Yellow Boy, diğer oyuncular hayalet olur.
+- **Yapay zekâya karşı:** Yellow Boy sunucudaki AI ile oynar; oyuncular hayaletleri kontrol eder.
+- Lobi hayalet avı olarak seçildiğinde oyuncular sekiz hayaletten başlangıç hayaletini seçebilir; aynı hayalet başkasındaysa seçilemez ve en fazla üç farklı karakter seçilir. Seçmeyenlere boşta kalanlar otomatik atanır; AI modunda dört oyuncudan biri bekler. Seçimi değiştirmek hazır durumunu kaldırır.
+- Lobide sekiz hayalet arasından seçilebilir; oyuncuların seçimleri ve boş yerleri dolduran varsayılanlarla sahada üç hayalet bulunur. Boştaki hayaletler kendi AI’larıyla devam eder. Aynı hayalet aynı anda yalnızca bir oyuncudadır.
+- WASD/oklar hareket, 1/2/3 veya seçim düğmeleri hayalet değişimi, 0 kontrolü AI’a bırakma içindir. Değiştirme/bırakma sonrasında 3 saniye beklenir. Dört kişilik AI maçında üç kişi kontrol alır; diğer oyuncu boşalan hayaleti seçebilir.
+- Yellow Boy’un üç canını bitiren hayalet takımı kazanır; tüm yemleri toplayan Yellow Boy kazanır. Güç yemleri ve hayaletlerin yeniden doğması sunucuda hesaplanır.
+- Yellow Boy’un bağlantısı kesilirse AI devralır; geri bağlanınca oyuncu devam eder. Hayalet bağlantısı kesilince kontrol AI’a geçer; geri bağlanan oyuncu boş bir hayalet seçebilir.
+- Maç sonunda Yellow Boy’un toplayamadığı küçük yemler 10, güç yemleri 50 puan sayılır. Her hayalet oyuncusu bu toplamı final skoruna alır. LAN’da final skorunun %50’si mevcut tek ödemeli makbuz sistemiyle bakiyeye aktarılır. Tek oyunculu hayalet modunda kalan yem ödülünün tamamı bakiyeye eklenir. Erken çıkılan maçlarda ödül verilmez.
+
+Yeni hayalet yetenekleri Q ile kullanılır: Cinder %20 hızla 3 sn (11 sn bekleme), Rush %60 hızla 2 sn (12 sn), Moss 3 hücre yarıçapında %20 yavaşlatma 4 sn (14 sn), Dozer 1,5 hücrede %50 yavaşlatma 2 sn (14 sn), Shade bir veya iki bitişik duvarı aşar (15 sn; iniş açık olmalı). Güç yemi aktifken kullanılamaz; bekleme hayalet değişiminde korunur.

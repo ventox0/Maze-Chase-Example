@@ -13,7 +13,7 @@ export class ChallengeSelection extends GameComponent {
   }
   chooseMode(mode) {
     if (
-      !["campaign", "challenge"].includes(mode) ||
+      !["campaign", "challenge", "ghost"].includes(mode) ||
       this.game.state !== "ready"
     )
       return;

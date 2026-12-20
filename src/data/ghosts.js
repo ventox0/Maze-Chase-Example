@@ -9,8 +9,8 @@ export const GHOSTS = [
     cell: 0,
   },
   {
-    id: "pinky",
-    name: "Pinky",
+    id: "haze",
+    name: "Haze",
     color: "#f4a0db",
     unlock: 1,
     speed: 1,

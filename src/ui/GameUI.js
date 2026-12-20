@@ -60,6 +60,11 @@ export class GameUI extends GameComponent {
     $("menu-language").hidden = this.game.state !== "ready";
     const challenge = this.game.challenges.active;
     $("menu-modes").hidden = this.game.state !== "ready";
+    $("solo-ghost-choice").hidden = this.game.state !== "ready" || this.game.menuMode !== "ghost";
+    this.elements.overlay.classList.toggle("solo-ghost-menu", !$("solo-ghost-choice").hidden);
+    document.querySelectorAll("[data-start-ghost]").forEach(button =>
+      button.setAttribute("aria-pressed", String(button.dataset.startGhost === this.game.ghostMode.startGhostId)),
+    );
     document
       .querySelectorAll("[data-mode]")
       .forEach((button) =>
@@ -77,7 +82,7 @@ export class GameUI extends GameComponent {
     $("resume-game").hidden =
       !record ||
       challenge ||
-      this.game.menuMode === "challenge" ||
+      this.game.menuMode !== "campaign" ||
       !["ready", "gameover"].includes(this.game.state);
     if (record)
       $("resume-game").textContent = this.game.i18n.t("save.continue", {
@@ -158,6 +163,14 @@ export class GameUI extends GameComponent {
         this.game.challenges.current.reward,
       );
     }
+    if (this.game.state === "ready" && this.game.menuMode === "ghost")
+      screens.ready = ["ghostMode.kicker", "ghostMode.title", "ghostMode.description", "ghostMode.start"];
+    if (this.game.ghostMode.active) {
+      values.remainingPoints = this.game.i18n.formatScore(this.game.ghostMode.result?.remainingPoints || 0);
+      screens.dying = ["ghostMode.kicker", "ghostMode.caughtTitle", "ghostMode.caughtDescription", "resume"];
+      screens.victory = ["ghostMode.kicker", "ghostMode.won", "ghostMode.wonDescription", "ghostMode.retry"];
+      screens.gameover = ["ghostMode.kicker", "ghostMode.lost", "ghostMode.lostDescription", "ghostMode.retry"];
+    }
     if (screens[this.game.state]) {
       const [kicker, title, description, button] = screens[this.game.state];
       this.elements.kicker.textContent = this.game.i18n.t(kicker);
@@ -226,10 +239,11 @@ export class GameUI extends GameComponent {
         this.game.i18n.t("livesAria", { lives: this.game.lives }),
       );
       $("mode-label").textContent = this.game.i18n.t(
-        this.game.maze.phase === "bonus" ? "bonusMode" : "powerMode",
+        this.game.ghostMode.active ? "ghostMode.powerLabel" : this.game.maze.phase === "bonus" ? "bonusMode" : "powerMode",
       );
-      this.elements.mode.textContent =
-        this.game.maze.phase === "bonus"
+      this.elements.mode.textContent = this.game.ghostMode.active
+        ? this.game.i18n.t(remaining > 0 ? "ghostMode.evade" : "ghostMode.hunt", { seconds: Math.ceil(remaining) })
+        : this.game.maze.phase === "bonus"
           ? this.game.i18n.t("bonusTarget")
           : remaining > 0
             ? this.game.i18n.t("hunt", { seconds: Math.ceil(remaining) })
@@ -246,7 +260,7 @@ export class GameUI extends GameComponent {
     this.game.customization.updateButton();
     this.game.missionMenu.updateBadge();
     $("save-button").disabled = !this.game.saves.canSave();
-    $("home-button").disabled = this.game.challenges.active
+    $("home-button").disabled = this.game.challenges.active || this.game.ghostMode.active
       ? this.game.state === "ready" ||
         this.game.challengeMenu.dialog.open ||
         this.game.shop.dialog.open ||
@@ -256,7 +270,7 @@ export class GameUI extends GameComponent {
         loadoutDialog.open
       : !this.game.saves.canSave();
     $("home-button").textContent = this.game.i18n.t(
-      this.game.challenges.active ? "challenge.menu" : "save.home",
+      this.game.ghostMode.active ? "ghostMode.menu" : this.game.challenges.active ? "challenge.menu" : "save.home",
     );
     $("challenge-hud").hidden = !this.game.challenges.active;
     if (this.game.challenges.active) {
@@ -347,6 +361,7 @@ export class GameUI extends GameComponent {
                     ),
                   });
       button.disabled =
+        this.game.ghostMode.active ||
         !this.game.challenges.skillsAllowed() ||
         this.game.state !== "playing" ||
         wait > 0 ||
@@ -357,6 +372,7 @@ export class GameUI extends GameComponent {
         `${slot.toUpperCase()}: ${this.game.i18n.abilityName(id)}`,
       );
     }
+    this.game.ghostModePanel.render();
   }
 
   renderCutsceneUI() {
