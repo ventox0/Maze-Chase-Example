@@ -32,3 +32,5 @@ profileStorage.listeners.add(() => {
 
 // Multiplayer gardırop bağlantısı doğrudan bu ekrana gelir.
 if (window.location.hash === "#customization") game.customization.open();
+// Yeni oyuncu hikâyeyle başlar; eski oyuncu menüde yalnızca davet görür.
+else if (game.story.isNewcomer()) game.story.start();

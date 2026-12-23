@@ -209,6 +209,23 @@
                 </button>
               </div>
             </div>
+            <p id="story-hint" class="story-hint" role="status" hidden></p>
+            <div id="story-dialog" class="story-dialog" hidden>
+              <canvas id="story-portrait" width="192" height="192" aria-hidden="true"></canvas>
+              <div>
+                <strong id="story-speaker">KIVILCIM</strong>
+                <p id="story-text" aria-hidden="true"></p>
+                <span id="story-spoken" class="story-spoken" aria-live="polite"></span>
+                <button id="story-next" type="button" class="icon-button" data-story="next" data-i18n="story.next">Devam · Enter</button>
+              </div>
+            </div>
+            <div id="story-card" class="story-card" hidden>
+              <p id="story-card-text" aria-live="polite"></p>
+              <div id="story-choices" class="story-choices" hidden>
+                <button type="button" class="primary" data-story-choice="next" data-i18n="story.nextChapter">Hikâyeye devam et</button>
+                <button type="button" class="icon-button" data-story-choice="main" data-i18n="story.menu">Menüye dön</button>
+              </div>
+            </div>
             <div
               id="bonus-banner"
               class="bonus-banner"
@@ -285,6 +302,7 @@
                   Challenge
                 </button>
                 <button type="button" data-mode="ghost" aria-pressed="false" data-i18n="ghostMode.title">Hayalet ol</button>
+                <button type="button" data-mode="story" aria-pressed="false" data-i18n="story.mode">Hikâye</button>
               </div>
               <div id="solo-ghost-choice" class="solo-ghost-choice" role="group" data-i18n-aria="ghostMode.chooseGhost" hidden>
                 <p data-i18n="ghostMode.chooseGhost">Başlangıç hayaletini seç</p>
@@ -302,6 +320,11 @@
               <button id="main-action" class="primary">
                 <span>Yetenek seç</span><span aria-hidden="true">→</span>
               </button>
+              <div id="story-chapters" class="story-chapters" hidden>
+                <select id="story-chapter-select" data-i18n-aria="story.chapterSelect" aria-label="Bölüm seç"></select>
+                <button id="story-chapter-play" type="button" class="icon-button" data-story="chapter" data-i18n="story.playChapter">Bölümü oyna</button>
+              </div>
+              <button id="story-invite" type="button" class="icon-button story-invite" data-story="invite" data-i18n="story.invite" hidden>Yeni · Hikâye modu: Son Işık</button>
               <a
                 class="icon-button resume-game"
                 href="./lan.html"
@@ -336,6 +359,11 @@
               <button id="ghost-return-menu" class="icon-button resume-game" type="button" data-i18n="ghostMode.menu" hidden>Ana menü</button>
               <p id="overlay-hint" class="hint">veya Enter tuşuna bas</p>
             </div>
+          </div>
+          <div id="story-bar" class="story-bar" hidden>
+            <span id="story-goal"></span>
+            <button id="story-skip-play" type="button" class="icon-button" data-story="skip-play" data-i18n="story.skipPlay" disabled>Sahneyi geç</button>
+            <button id="story-skip" type="button" class="icon-button" data-story="skip" data-i18n="story.skip">Hikâyeyi atla</button>
           </div>
           <div
             class="touch-controls"

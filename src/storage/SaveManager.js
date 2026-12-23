@@ -112,6 +112,7 @@ export class SaveManager extends GameComponent {
   canSave() {
     return (
       !this.game.ghostMode.active &&
+      !this.game.story.active &&
       !this.game.challenges.active &&
       !this.game.missionMenu.dialog.open &&
       ["playing", "paused", "cutscene", "victory"].includes(this.game.state) &&
@@ -448,6 +449,7 @@ export class SaveManager extends GameComponent {
   checkpoint() {
     if (
       !this.game.ghostMode.active &&
+      !this.game.story.active &&
       !this.game.challenges.active &&
       this.autoEnabled &&
       this.game.level % 5 === 0 &&
@@ -560,7 +562,7 @@ export class SaveManager extends GameComponent {
         ? "save.manualHint"
         : this.feedbackKey;
     $("save-feedback").textContent = this.game.i18n.t(
-      this.game.ghostMode.active ? "ghostMode.saveHint" : this.game.challenges.active ? "challenge.saveNote" : key,
+      this.game.story.active ? "story.saveHint" : this.game.ghostMode.active ? "ghostMode.saveHint" : this.game.challenges.active ? "challenge.saveNote" : key,
       this.feedbackValues,
     );
     $("save-feedback").classList.toggle(

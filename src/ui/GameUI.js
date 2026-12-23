@@ -60,6 +60,7 @@ export class GameUI extends GameComponent {
     $("menu-language").hidden = this.game.state !== "ready";
     const challenge = this.game.challenges.active;
     $("menu-modes").hidden = this.game.state !== "ready";
+    this.game.storyUI.renderChapters();
     $("solo-ghost-choice").hidden = this.game.state !== "ready" || this.game.menuMode !== "ghost";
     this.elements.overlay.classList.toggle("solo-ghost-menu", !$("solo-ghost-choice").hidden);
     document.querySelectorAll("[data-start-ghost]").forEach(button =>
@@ -165,6 +166,24 @@ export class GameUI extends GameComponent {
     }
     if (this.game.state === "ready" && this.game.menuMode === "ghost")
       screens.ready = ["ghostMode.kicker", "ghostMode.title", "ghostMode.description", "ghostMode.start"];
+    if (this.game.state === "ready" && this.game.menuMode === "story")
+      screens.ready = [
+        "story.kicker",
+        "story.title",
+        "story.description",
+        this.game.story.canContinue()
+          ? "story.continue"
+          : this.game.story.progress.status === "done"
+            ? "story.replay"
+            : "story.start",
+      ];
+    if (this.game.story.active)
+      screens.dying = [
+        "story.dying.kicker",
+        "story.dying.title",
+        this.game.lives > 0 ? "story.dying.description" : "story.dying.last",
+        "resume",
+      ];
     if (this.game.ghostMode.active) {
       values.remainingPoints = this.game.i18n.formatScore(this.game.ghostMode.result?.remainingPoints || 0);
       screens.dying = ["ghostMode.kicker", "ghostMode.caughtTitle", "ghostMode.caughtDescription", "resume"];
@@ -197,6 +216,7 @@ export class GameUI extends GameComponent {
       this.game.state,
       this.game.maze.phase,
       this.game.mode,
+      this.game.story.active ? this.game.story.goalText() + this.game.story.scene.chapter : "",
       Math.ceil(remaining),
     ].join("|");
     if (key !== this.lastHud) {
@@ -212,9 +232,9 @@ export class GameUI extends GameComponent {
         ? this.game.i18n.t(
             "challenge." + this.game.challenges.current.difficulty,
           )
-        : String(this.game.level).padStart(2, "0");
+        : String(this.game.story.scene?.chapter ?? this.game.level).padStart(2, "0");
       $("level-label").textContent = this.game.i18n.t(
-        this.game.challenges.active ? "challenge.difficulty" : "levelLabel",
+        this.game.story.active ? "story.level" : this.game.challenges.active ? "challenge.difficulty" : "levelLabel",
       );
       $("map-label").textContent = this.game.i18n.t("map.label", {
         name: this.game.i18n.t(
@@ -241,7 +261,9 @@ export class GameUI extends GameComponent {
       $("mode-label").textContent = this.game.i18n.t(
         this.game.ghostMode.active ? "ghostMode.powerLabel" : this.game.maze.phase === "bonus" ? "bonusMode" : "powerMode",
       );
-      this.elements.mode.textContent = this.game.ghostMode.active
+      this.elements.mode.textContent = this.game.story.active && !(remaining > 0)
+        ? this.game.story.goalText()
+        : this.game.ghostMode.active
         ? this.game.i18n.t(remaining > 0 ? "ghostMode.evade" : "ghostMode.hunt", { seconds: Math.ceil(remaining) })
         : this.game.maze.phase === "bonus"
           ? this.game.i18n.t("bonusTarget")
@@ -260,7 +282,7 @@ export class GameUI extends GameComponent {
     this.game.customization.updateButton();
     this.game.missionMenu.updateBadge();
     $("save-button").disabled = !this.game.saves.canSave();
-    $("home-button").disabled = this.game.challenges.active || this.game.ghostMode.active
+    $("home-button").disabled = this.game.challenges.active || this.game.ghostMode.active || this.game.story.active
       ? this.game.state === "ready" ||
         this.game.challengeMenu.dialog.open ||
         this.game.shop.dialog.open ||
@@ -270,7 +292,7 @@ export class GameUI extends GameComponent {
         loadoutDialog.open
       : !this.game.saves.canSave();
     $("home-button").textContent = this.game.i18n.t(
-      this.game.ghostMode.active ? "ghostMode.menu" : this.game.challenges.active ? "challenge.menu" : "save.home",
+      this.game.story.active ? "story.menu" : this.game.ghostMode.active ? "ghostMode.menu" : this.game.challenges.active ? "challenge.menu" : "save.home",
     );
     $("challenge-hud").hidden = !this.game.challenges.active;
     if (this.game.challenges.active) {
@@ -362,6 +384,7 @@ export class GameUI extends GameComponent {
                   });
       button.disabled =
         this.game.ghostMode.active ||
+        (this.game.story.active && !this.game.story.allows(slot)) ||
         !this.game.challenges.skillsAllowed() ||
         this.game.state !== "playing" ||
         wait > 0 ||
@@ -373,6 +396,7 @@ export class GameUI extends GameComponent {
       );
     }
     this.game.ghostModePanel.render();
+    this.game.storyUI.render();
   }
 
   renderCutsceneUI() {
@@ -394,13 +418,19 @@ export class GameUI extends GameComponent {
   }
 
   renderGhostRoster() {
-    const roster = this.game.ghosts.levelGhosts(this.game.level),
+    const roster = this.game.story.active
+        ? this.game.story.known()
+        : this.game.ghosts.levelGhosts(this.game.level),
       key =
         this.game.i18n.language +
         "|" +
         this.game.level +
         "|" +
         this.game.mode +
+        "|" +
+        (this.game.story.scene?.chapter || 0) +
+        "|" +
+        roster.map((g) => g.id) +
         "|" +
         Object.keys(this.game.assets.ghosts).length;
     if (key === this.ghostHudKey) return;
@@ -416,7 +446,7 @@ export class GameUI extends GameComponent {
       ? this.game.i18n.t("ghostNext", { name: next.name, level: next.unlock })
       : this.game.i18n.t("ghostAllUnlocked");
     $("ghost-level-summary").textContent = this.game.i18n.t(
-      this.game.challenges.active ? "challenge.ghosts" : "ghostLevel",
+      this.game.story.active ? "story.chapter." + (this.game.story.scene?.chapter || 0) : this.game.challenges.active ? "challenge.ghosts" : "ghostLevel",
       {
         level: this.game.level,
         count: roster.length,

@@ -45,7 +45,9 @@ export class MazeMap extends GameComponent {
     const style = this.mapStyle(
       this.game.challenges.active
         ? this.game.challenges.current.styleLevel
-        : this.game.level,
+        : this.game.story?.active
+          ? (this.game.story.scene?.maze?.style ?? 1)
+          : this.game.level,
     );
     this.wallLayer = buildWallLayer(this.grid, style);
   }
@@ -67,10 +69,12 @@ export class MazeMap extends GameComponent {
     if (!this.game.challenges.beforePellet(value)) return;
     this.grid[row][col] = 0;
     this.pellets--;
+    if (this.game.story?.active) this.game.story.collected(col, row, value);
     this.game.addScore(value === 3 ? 50 : 10);
     this.game.missions.record(value === 3 ? "powerPellets" : "smallPellets");
     if (magnetic && value === 2) this.game.missions.record("magnetPellets");
-    if (value === 3) {
+    if (value === 3 && this.game.story?.trap) this.game.story.springTrap();
+    else if (value === 3) {
       this.game.powerUntil =
         this.game.gameTime +
         (this.game.challenges.active
@@ -93,6 +97,7 @@ export class MazeMap extends GameComponent {
   }
 
   beginRoundBonus() {
+    if (this.game.story?.active) return;
     if (this.phase !== "maze" || !this.game.challenges.beforeBonus()) return;
     this.phase = "bonus";
     this.game.ghosts.entities = [];

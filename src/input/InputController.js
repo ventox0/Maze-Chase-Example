@@ -30,6 +30,8 @@ export class InputController extends GameComponent {
         event.target instanceof HTMLButtonElement &&
         (event.target.id === "language-toggle" ||
           event.target.id === "skip-action" ||
+          event.target.dataset.story ||
+          event.target.dataset.storyChoice ||
           event.target.id === "save-button" ||
           event.target.id === "home-button" ||
           event.target.id === "resume-game" ||
@@ -88,6 +90,16 @@ export class InputController extends GameComponent {
         if (!event.repeat) this.game.arcade.finishTransition();
         return;
       }
+      if (
+        this.game.story.active &&
+        this.game.state === "playing" &&
+        event.key === "Enter" &&
+        !(event.target instanceof HTMLButtonElement)
+      ) {
+        event.preventDefault();
+        if (!event.repeat) this.game.story.advance();
+        return;
+      }
       if (this.game.ghostMode.active && ["1", "2", "3"].includes(key)) {
         event.preventDefault();
         if (!event.repeat) this.game.ghostMode.switchTo(this.game.ghosts.entities[Number(key) - 1]?.id);
@@ -118,6 +130,7 @@ export class InputController extends GameComponent {
     });
     this.game.settings.bindEvents();
     this.game.ghostModePanel.bindEvents();
+    this.game.storyUI.bindEvents();
     $("missions-button").addEventListener("click", this.game.missionMenu.open);
     $("missions-close").addEventListener("click", this.game.missionMenu.close);
     $("missions-prev").addEventListener("click", () =>

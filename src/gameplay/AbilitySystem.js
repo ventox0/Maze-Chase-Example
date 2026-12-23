@@ -148,6 +148,7 @@ export class AbilitySystem extends GameComponent {
 
   useAbility(slot) {
     if (this.game.ghostMode?.active) return;
+    if (this.game.story?.active && !this.game.story.allows(slot)) return;
     if (this.game.state !== "playing" || loadoutDialog.open) return;
     if (!this.game.challenges.skillsAllowed()) {
       this.game.ui.announce(this.game.challenges.skillBlockKey());

@@ -1,0 +1,58 @@
+export default {
+  "story.mode": "Story",
+  "story.invite": "New · Story mode: The Last Light",
+  "story.kicker": "STORY MODE",
+  "story.title": "The Last Light",
+  "story.description":
+    "You wake in a city whose lights have gone out. Bring Glimmer back.",
+  "story.start": "Start the story",
+  "story.continue": "Continue where you left off",
+  "story.replay": "Play from the beginning",
+  "story.menu": "Back to menu",
+  "story.skipPlay": "Skip scene",
+  "story.skip": "Skip story",
+  "story.level": "STORY",
+  "story.saveHint": "The story saves itself at the start of every scene.",
+  "story.next": "Next · Enter",
+  "story.dying.kicker": "YOUR LIGHT FLICKERED",
+  "story.dying.title": "Caught.",
+  "story.dying.description": "Lives left: {lives}. The lights you lit are still burning.",
+  "story.dying.last": "Returning to the last safe moment.",
+  "story.announce.caught": "Caught. The story goes on.",
+
+  "story.card.city": "Glimmer. The city where the lights never go out.",
+  "story.card.once": "...once.",
+  "story.card.title": "The Last Light",
+
+  "story.goal.wake": "Follow the lights",
+  "story.goal.room": "Light the room",
+  "story.goal.run": "Run!",
+  "story.goal.hunt": "Catch Blaze",
+  "story.goal.market": "Light the Old Market",
+  "story.goal.ending": "Glimmer",
+
+  "story.think.where": "...Where am I?",
+  "story.think.light": "The light... it follows me.",
+  "story.think.eyes": "...Is someone there?",
+
+  "story.hint.move": "Move with the arrow keys or WASD. Swipe on touch.",
+  "story.hint.turn": "Press the direction before you reach the turn.",
+  "story.hint.open": "The way is open. Head for the lamp.",
+  "story.hint.avoid": "Don't let the ghosts catch you!",
+  "story.hint.glow": "Something is glowing in the dead end, bottom left.",
+  "story.hint.power": "While powered up you can catch ghosts. Before time runs out!",
+
+  "story.say.hey": "Hey! Hey, you! Yes, you, the round one!",
+  "story.say.eatMe": "See what's behind you? Eat me. Now. Trust me!",
+  "story.say.gone": "HA! Did you see that? Gone!",
+  "story.say.name":
+    "I'm Spark. The city's last good power pellet. The others... the ghosts darkened them all.",
+  "story.say.together": "But now you're here. Together we'll light every lamp again.",
+  "story.say.always": "Don't worry. I'll always be right beside you.",
+  "story.say.market":
+    "The Old Market! Even its nights used to look like day. Come on, light it all!",
+  "story.say.cousin": "See that bright one over there? That's my cousin. Eat them!",
+  "story.say.half": "Halfway there already. Can you feel it? I can.",
+  "story.say.look": "Look. This is only the beginning. The whole city will shine like this.",
+  "story.say.friends": "Come on. Your friends are out there somewhere. Let's find them.",
+};

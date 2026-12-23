@@ -12,11 +12,12 @@ export class GhostManager extends GameComponent {
   update(dt) {
     for (const ghost of this.entities) {
       if (this.game.gameTime < ghost.releaseAt) continue;
+      if (this.game.story?.active && this.game.story.controls(ghost)) continue;
       if (this.updateGhostSkill(ghost, dt)) continue;
       this.game.movement.move(
         ghost,
         this.ghostSpeed(ghost) * dt,
-        this.game.ghostMode?.controls(ghost) ? this.game.ghostMode.chooseDirection : this.chooseGhostDirection,
+        this.game.ghostMode?.controls(ghost) ? this.game.ghostMode.chooseDirection : this.game.story?.active ? this.game.story.chooser(ghost) : this.chooseGhostDirection,
       );
     }
   }
@@ -125,6 +126,7 @@ export class GhostManager extends GameComponent {
 
   ghostSkillsEnabled(ghost) {
     return (
+      !(ghost.harmless || ghost.guide || ghost.flee) &&
       this.game.maze.phase === "maze" &&
       this.game.gameTime >= ghost.releaseAt &&
       this.game.gameTime >= this.game.powerUntil
@@ -174,6 +176,7 @@ export class GhostManager extends GameComponent {
       (3.45 + Math.min(this.game.level - 1, 8) * 0.14) * TILE * ghost.speed;
     return (
       base *
+      (this.game.story?.active ? this.game.story.ghostSpeed(ghost) : 1) *
       (this.game.challenges.active && !this.ghostFrightened(ghost)
         ? this.game.challenges.current.ghostMultiplier
         : 1) *

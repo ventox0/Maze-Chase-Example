@@ -28,6 +28,8 @@ import { CustomizationMenu } from "../ui/CustomizationMenu.js";
 import { SettingsMenu } from "../ui/SettingsMenu.js";
 import { ArcadePresentation } from "../rendering/ArcadePresentation.js";
 
+import { StoryMode } from "../story/StoryMode.js";
+import { StoryUI } from "../story/StoryUI.js";
 import { ChallengeMode } from "../gameplay/ChallengeMode.js";
 import { ChallengeSelection } from "../ui/ChallengeSelection.js";
 import { CHALLENGE_HIGH_KEY } from "../data/challenges.js";
@@ -79,6 +81,8 @@ export class Game extends GameComponent {
     this.challengeMenu = new ChallengeSelection(this);
     this.missions = new MissionProgress(this);
     this.missionMenu = new MissionMenu(this);
+    this.story = new StoryMode(this);
+    this.storyUI = new StoryUI(this);
     this.runId = this.wallet.newRunId();
   }
 
@@ -97,6 +101,7 @@ export class Game extends GameComponent {
     this.wallet.load();
     this.saves.load();
     this.missions.load();
+    this.story.load();
     this.assets.loadSprites();
     this.assets.loadGhostSprites();
     this.assets.loadActionSprites();
@@ -114,9 +119,11 @@ export class Game extends GameComponent {
     this.arcade.reset();
     this.player.entity = { ...this.movement.actor(10, 17), next: "left" };
     this.renderer.playerAnimation.reset();
-    const roster = this.ghostMode.active
-      ? this.ghostMode.roster()
-      : this.ghosts.levelGhosts(this.level);
+    const roster = this.story.active
+      ? this.story.roster()
+      : this.ghostMode.active
+        ? this.ghostMode.roster()
+        : this.ghosts.levelGhosts(this.level);
     this.ghosts.entities = roster.map((g, index) => {
         const releaseAt = this.gameTime + 0.6 + index * 1.1;
         return {
@@ -132,6 +139,7 @@ export class Game extends GameComponent {
         };
       });
     this.ghostMode.resetActors();
+    if (this.story.active) this.story.resetActors();
     this.powerUntil = 0;
     this.invulnerableUntil = this.gameTime + 2;
     this.abilities.jump = null;
@@ -146,9 +154,11 @@ export class Game extends GameComponent {
     this.maze.phase = "maze";
     this.maze.bonusReward = "";
     this.maze.bonusRewardKey = "";
-    this.maze.grid = this.challenges.active
-      ? this.challenges.createMap()
-      : this.maze.createLevelMap(this.level, { powerSeed: randomPowerSeed() });
+    this.maze.grid = this.story.active
+      ? this.story.createMap()
+      : this.challenges.active
+        ? this.challenges.createMap()
+        : this.maze.createLevelMap(this.level, { powerSeed: randomPowerSeed() });
     this.maze.pellets = this.maze.grid
       .flat()
       .filter((cell) => cell === 2 || cell === 3).length;
@@ -250,6 +260,10 @@ export class Game extends GameComponent {
     )
       return;
     this.audio.resumeAudio();
+    if (this.state === "ready" && this.menuMode === "story") {
+      this.story.start();
+      return;
+    }
     if ((this.ghostMode.active && ["victory", "gameover"].includes(this.state)) ||
       (this.state === "ready" && this.menuMode === "ghost")) {
       this.ghostMode.start();
@@ -267,6 +281,7 @@ export class Game extends GameComponent {
       if (this.level === MAX_LEVEL) this.levels.open();
       else this.abilities.openLoadout("next");
     } else if (this.state === "paused") this.resumeGameplay();
+    else if (this.state === "dying" && this.story.active) this.story.recover();
     else if (this.state === "dying") {
       this.resetActors();
       this.changeState("playing");
@@ -274,6 +289,7 @@ export class Game extends GameComponent {
   }
 
   saveAndMenu() {
+    if (this.story.active) { this.story.menu(); return; }
     if (this.ghostMode.active) { this.ghostMode.menu(); return; }
     if (this.challenges.active) {
       this.challenges.menu();
@@ -304,6 +320,7 @@ export class Game extends GameComponent {
 
   addScore(points) {
     this.score += points;
+    if (this.story.active) return;
     this.wallet.credit(points);
     this.missions.observeScore();
     if (this.score > this.highScore) {
@@ -332,6 +349,7 @@ export class Game extends GameComponent {
     const p = this.movement.position(this.player.entity);
     for (const ghost of this.ghosts.entities) {
       if (this.gameTime < ghost.releaseAt || ghost.wallHop) continue;
+      if (this.story.active && !this.story.touchable(ghost)) continue;
       const g = this.movement.position(ghost);
       if (Math.hypot(p.x - g.x, p.y - g.y) > TILE * 0.68) continue;
       if (
@@ -357,6 +375,7 @@ export class Game extends GameComponent {
         ghost.skillReadyAt = ghost.releaseAt + 5;
         ghost.wallPlan = null;
         ghost.wallHop = null;
+        if (this.story.active) this.story.ghostCaught(ghost);
         this.audio.play("ghost");
         this.cutscenes.beginCutscene(ghost);
         break;
@@ -364,25 +383,43 @@ export class Game extends GameComponent {
         this.gameTime >= this.invulnerableUntil &&
         this.gameTime >= this.abilities.shieldUntil
       ) {
-        this.lives--;
-        this.arcade.combo = 0;
-        this.arcade.impact("hurt");
-        this.effects.burst(p.x, p.y, "#ffe15b", 24);
-        this.powerUntil = 0;
-        this.abilities.magnetUntil = 0;
-        this.abilities.boostUntil = 0;
-        this.abilities.shieldUntil = 0;
-        this.abilities.pendingJumpUntil = 0;
-        this.abilities.pelletTrails = [];
-        this.changeState(this.lives > 0 ? "dying" : "gameover");
-        this.audio.play("hurt");
-        this.ui.announce(
-          this.lives > 0 ? "announce.lives" : "announce.gameover",
-          { lives: this.lives, score: this.i18n.formatScore(this.score) },
-        );
+        this.loseLife(p);
         break;
       }
     }
+  }
+
+  // Hikâyedeki yayılan karanlık da hayalet teması gibi can götürür.
+  hurtPlayer() {
+    if (
+      this.state !== "playing" ||
+      this.abilities.jump ||
+      this.gameTime < this.invulnerableUntil ||
+      this.gameTime < this.abilities.shieldUntil
+    )
+      return;
+    this.loseLife(this.movement.position(this.player.entity));
+  }
+  loseLife(p) {
+    this.lives--;
+    this.arcade.combo = 0;
+    this.arcade.impact("hurt");
+    this.effects.burst(p.x, p.y, "#ffe15b", 24);
+    this.powerUntil = 0;
+    this.abilities.magnetUntil = 0;
+    this.abilities.boostUntil = 0;
+    this.abilities.shieldUntil = 0;
+    this.abilities.pendingJumpUntil = 0;
+    this.abilities.pelletTrails = [];
+    if (this.story.active) this.story.playerCaught();
+    this.changeState(this.lives > 0 || this.story.active ? "dying" : "gameover");
+    this.audio.play("hurt");
+    if (this.story.active) this.ui.announce("story.announce.caught");
+    else
+      this.ui.announce(
+        this.lives > 0 ? "announce.lives" : "announce.gameover",
+        { lives: this.lives, score: this.i18n.formatScore(this.score) },
+      );
   }
 
   update(dt) {
@@ -396,13 +433,16 @@ export class Game extends GameComponent {
     }
     if (this.state === "dying") {
       this.stateTime += dt;
-      if (this.stateTime >= 1.3) {
+      if (this.stateTime >= 1.3 && this.story.active) this.story.recover();
+      else if (this.stateTime >= 1.3) {
         this.resetActors();
         this.changeState("playing");
       }
       return;
     }
     if (this.state !== "playing") return;
+    // Senaryo dünyayı dondurabilir veya yavaşlatabilir.
+    if (this.story.active && (!(dt = this.story.step(dt)) || this.state !== "playing")) return;
     this.gameTime += dt;
     this.challenges.update();
     if (this.state !== "playing") return;
