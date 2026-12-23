@@ -1,6 +1,6 @@
 # Maze Chaser · Natifex Interactive
 
-HTML5 Canvas ve Vanilla JavaScript ile yazılmış, Türkçe/İngilizce destekli arcade labirent oyunu. Sürüm: **alpha.0.1.1**. Tek oyunculu oyun 1.000 bölüm, sekiz hayalet türü, Q/E yetenekleri, aksiyon sahneleri, bölüm seçimi, kayıt sistemi, puan dükkânı ve 100 görev içerir. Multiplayer **2–4 oyunculu iş birliği ve puan yarışı** modlarını destekler. Harici paket veya derleme gerekmez.
+HTML5 Canvas ve Vanilla JavaScript ile yazılmış, Türkçe/İngilizce destekli arcade labirent oyunu. Sürüm: story/prolouge Tek oyunculu oyun 1.000 bölüm, sekiz hayalet türü, Q/E yetenekleri, aksiyon sahneleri, bölüm seçimi, kayıt sistemi, puan dükkânı ve 100 görev içerir. Multiplayer **2–4 oyunculu iş birliği ve puan yarışı** modlarını destekler. Harici paket veya derleme gerekmez.
 
 Son sürümde ayrı **Özelleştirme** gardırobu, 24 yeni tam giysi ve güncellenen fiyatlar bulunur. Ayrıntılar: [Güncelleme notları](./CHANGELOG.md). Oyun içindeki **Neler değişti?** bölümünden de okunabilir.
 
